@@ -281,6 +281,17 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
         const partner = eventSpecificData.modelPartnerName || teamDetails;
         if (!partner.trim()) errs.teamDetails = "Model / Canvas partner's name is required.";
       }
+
+      if (selectedDay1Event.slug === 'food-fest-flea-market' || selectedDay1Event.id === 'evt-food-fest') {
+        const stallTitle = eventSpecificData.foodStallName || teamName;
+        if (!stallTitle.trim()) {
+          errs.teamName = "Department Food Stall name / cuisine concept is required.";
+        }
+        const members = eventSpecificData.foodStallMembers || teamDetails;
+        if (!members.trim()) {
+          errs.teamDetails = "Please list the 5 food stall team members.";
+        }
+      }
     }
 
     // Check Day 2 Event Validations
@@ -345,7 +356,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     window.scrollTo({ top: 150, behavior: 'smooth' });
   };
 
-  const feeAmount = participantType === 'ybn_student' ? 399 : 499;
+  const isFoodStallSelected = selectedDay1Event?.slug === 'food-fest-flea-market' || selectedDay1Event?.id === 'evt-food-fest';
+  const feeAmount = isFoodStallSelected ? 999 : (participantType === 'ybn_student' ? 399 : 499);
 
   // Build composite event summary
   const selectedDayNames: string[] = [];
@@ -358,8 +370,10 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     id: selectedDay1Event?.id || selectedDay2Event?.id || selectedDay3Event?.id || 'fest-3day-pass',
     slug: selectedDay1Event?.slug || selectedDay2Event?.slug || selectedDay3Event?.slug || 'fest-pass',
     name: selectedDayNames.join(' • '),
-    description: 'Unified Three-Day Festival Pass with access to competitions and cultural nights.',
-    category: 'cultural',
+    description: isFoodStallSelected
+      ? 'Departmental Food Stall Registration (Strictly 1 Stall per Department • 5 Members • ₹999).'
+      : 'Unified Three-Day Festival Pass with access to competitions and cultural nights.',
+    category: isFoodStallSelected ? 'special' : 'cultural',
     event_day: 'tbd',
     timing_display: 'Dec 10, 11 & 12, 2026',
     venue: 'YBN University Main Campus, Ranchi',
@@ -368,7 +382,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     capacity: null,
     capacity_unit: 'participants',
     rules: [],
-    student_coordinator: 'Aryan Sharma & Megha Kumari',
+    student_coordinator: 'Shreya Shukla & Megha Kumari',
     faculty_coordinator: 'Dr. Asha Puran Mam & Namrata Mam',
     icon_name: selectedDay1Event?.icon_name || 'Sparkles',
   };

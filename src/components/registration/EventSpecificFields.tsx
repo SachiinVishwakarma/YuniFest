@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { EventItem } from '../../types/database';
-import { Gamepad2, Users, Music, Flame, Sparkles, Shirt, Palette, Shield, Compass, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Gamepad2, Users, Music, Flame, Sparkles, Shirt, Palette, Shield, Compass, CheckCircle2, AlertCircle, Utensils } from 'lucide-react';
 import { registrationStore, TreasureTeamSlot, GamingTeamSlot } from '../../lib/registrationStore';
 
 interface EventSpecificFieldsProps {
@@ -384,6 +384,11 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
 
         <div className="p-3.5 rounded-xl bg-white border border-emerald-300 font-mono text-xs text-emerald-900">
           <span className="font-bold">Official University Theme:</span> Indian Knowledge System (IKS) / Bhartiya Gyan Parampara (Indigenous Sciences, Vedic Math, Sustainable Heritage Architecture &amp; Traditional Medicine).
+          <div className="mt-2 pt-2 border-t border-emerald-200 text-[11px] flex flex-wrap items-center justify-between gap-1">
+            <span><strong>Coordinator:</strong> Shreya Shukla (+91 98355 38299)</span>
+            <span><strong>Faculty:</strong> Dr. Asha Puran Mam</span>
+            <span><strong>Members:</strong> Supriya, Nayan</span>
+          </div>
         </div>
 
         <div>
@@ -447,9 +452,21 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
 
     return (
       <div className="p-6 rounded-2xl bg-[#FCE7F3]/60 border-[1.5px] border-slate-900 space-y-4">
-        <div className="flex items-center gap-2 text-pink-900 text-xs font-black uppercase tracking-wider">
-          <Palette className="w-4 h-4 text-pink-700" />
-          <span>Face Painting or Tattoo Making (Body Art)</span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-pink-900 text-xs font-black uppercase tracking-wider">
+            <Palette className="w-4 h-4 text-pink-700" />
+            <span>Face Painting or Tattoo Making (Body Art)</span>
+          </div>
+          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900 text-slate-950">
+            CREATIVE ARTS
+          </span>
+        </div>
+
+        {/* Coordinators & Members Info */}
+        <div className="p-3 rounded-xl bg-white border border-pink-300 font-mono text-[11px] text-pink-950 flex flex-wrap items-center justify-between gap-1.5">
+          <span><strong>Coordinator:</strong> Banisha Kumari (+91 98355 24791)</span>
+          <span><strong>Faculty:</strong> Mrs. Pinky Kumari</span>
+          <span><strong>Members:</strong> Shruti, Shreya</span>
         </div>
 
         <div>
@@ -488,6 +505,86 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
             }}
             placeholder="e.g. Shalini Roy (Model Companion)"
             className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 focus:outline-none"
+          />
+          {errors.teamDetails && <p className="text-xs text-red-600 mt-1">{errors.teamDetails}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  // 5. FOOD FEST & FLEA MARKET (DEPARTMENTAL FOOD STALLS)
+  if (slug === 'food-fest-flea-market') {
+    return (
+      <div className="p-6 rounded-2xl bg-[#FEF08A]/30 border-[1.5px] border-slate-900 space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-amber-950 text-xs font-black uppercase tracking-wider">
+            <Utensils className="w-4 h-4 text-amber-700" />
+            <span>Departmental Food Stall Registration</span>
+          </div>
+          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900 text-slate-950">
+            FEE: ₹999 / STALL
+          </span>
+        </div>
+
+        {/* 3 Strict Guidelines Pills */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+          <div className="p-3 rounded-xl bg-white border border-slate-300">
+            <span className="text-slate-500 block text-[10px] font-bold uppercase">Stall Quota:</span>
+            <strong className="text-slate-950 text-xs sm:text-sm">1 Stall / Department</strong>
+          </div>
+          <div className="p-3 rounded-xl bg-white border border-slate-300">
+            <span className="text-slate-500 block text-[10px] font-bold uppercase">Team Size:</span>
+            <strong className="text-slate-950 text-xs sm:text-sm">Only 5 Members</strong>
+          </div>
+          <div className="p-3 rounded-xl bg-white border border-slate-300">
+            <span className="text-slate-500 block text-[10px] font-bold uppercase">Registration Fee:</span>
+            <strong className="text-[#2B59FF] text-xs sm:text-sm">₹999 Per Stall</strong>
+          </div>
+        </div>
+
+        {/* Coordinator Footnote */}
+        <div className="p-3 rounded-xl bg-white border border-amber-300 font-mono text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-1.5">
+          <span><strong>Student Coordinator:</strong> Meenu Mahato (+91 62969 82899)</span>
+          <span><strong>Faculty In-Charge:</strong> Dr. Rachna Kumari</span>
+        </div>
+
+        {/* Stall Name / Theme */}
+        <div>
+          <label className="block text-xs font-bold text-slate-800 mb-1">
+            Department &amp; Food Stall Concept / Theme <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={eventSpecificData.foodStallName !== undefined ? eventSpecificData.foodStallName : teamName}
+            onChange={(e) => {
+              const val = e.target.value;
+              setTeamName(val);
+              setEventSpecificData(prev => ({ ...prev, foodStallName: val }));
+            }}
+            placeholder="e.g. Dept of Agriculture — Organic Jharkhand Millet Delicacies"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 font-bold focus:outline-none"
+          />
+          {errors.teamName && <p className="text-xs text-red-600 mt-1">{errors.teamName}</p>}
+        </div>
+
+        {/* 5 Stall Members */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-xs font-bold text-slate-800">
+              Food Stall Members (Strictly 5 Members Allowed) <span className="text-red-500">*</span>
+            </label>
+            <span className="font-mono text-[10px] text-slate-500">5 Members Mandatory</span>
+          </div>
+          <textarea
+            rows={5}
+            value={eventSpecificData.foodStallMembers !== undefined ? eventSpecificData.foodStallMembers : teamDetails}
+            onChange={(e) => {
+              const val = e.target.value;
+              setTeamDetails(val);
+              setEventSpecificData(prev => ({ ...prev, foodStallMembers: val }));
+            }}
+            placeholder={"1. Lead/In-Charge: Full Name (Roll No / ID)\n2. Member 2: Full Name (Roll No / ID)\n3. Member 3: Full Name (Roll No / ID)\n4. Member 4: Full Name (Roll No / ID)\n5. Member 5: Full Name (Roll No / ID)"}
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs text-slate-950 focus:outline-none resize-none font-mono leading-relaxed"
           />
           {errors.teamDetails && <p className="text-xs text-red-600 mt-1">{errors.teamDetails}</p>}
         </div>

@@ -104,6 +104,8 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onOpenDetails, regi
             <span className={`font-bold ${isFull ? 'text-red-600' : 'text-[#2B59FF]'}`}>
               {event.slug === 'treasure-hunting'
                 ? `${registeredCount} / 6 TEAMS (5 MEMBERS EACH)`
+                : event.slug === 'food-fest-flea-market'
+                ? `1 STALL / DEPT (5 MEMBERS • ₹999)`
                 : `${registeredCount} / ${event.capacity} ${event.capacity_unit.toUpperCase()}`}
             </span>
           ) : (

@@ -36,6 +36,11 @@ export const FEST_FAQS: FAQItem[] = [
     answer: "Treasure Hunting has a strictly capped capacity of 6 teams (5 members per team, 30 max participants) on a first-come, first-served basis. Once the quota is reached, registrations for this event will automatically close.",
   },
   {
+    category: "registration",
+    question: "What are the rules and registration fee for Food Stalls?",
+    answer: "Each university department is permitted strictly 1 food stall. Each food stall team must consist of exactly 5 members. The registration fee is ₹999 per stall, covering official stall allotment, electricity access, and university hygiene clearance.",
+  },
+  {
     category: "general",
     question: "How will I receive my confirmation and entry badge?",
     answer: "Upon successful form submission, the portal generates an official Registration Code (e.g. YUNI-2026-XXXX) with a scannable verification QR badge. You can save, screenshot, or print this pass for instant campus check-in.",

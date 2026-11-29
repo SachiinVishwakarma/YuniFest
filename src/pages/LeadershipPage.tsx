@@ -171,6 +171,29 @@ export const LeadershipPage: React.FC = () => {
                           {item.roleNote}
                         </p>
                       )}
+
+                      {/* Faculty In-Charge */}
+                      <div className="pt-2 border-t border-slate-300/70 flex items-center justify-between text-xs">
+                        <span className="font-mono text-[10px] uppercase text-slate-500 font-bold">Faculty:</span>
+                        <span className="font-display font-bold text-slate-900">{item.facultyCoordinator}</span>
+                      </div>
+
+                      {/* Crew / Members */}
+                      {item.crewMembers && item.crewMembers.length > 0 && (
+                        <div className="pt-2 border-t border-slate-300/70 flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[10px] uppercase text-slate-500 font-bold">Members:</span>
+                          <div className="flex flex-wrap gap-1">
+                            {item.crewMembers.map((m, mIdx) => (
+                              <span
+                                key={mIdx}
+                                className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-900 font-mono text-[10px] font-bold shadow-2xs"
+                              >
+                                {m}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

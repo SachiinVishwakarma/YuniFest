@@ -162,7 +162,7 @@ SET
     '5-minute live briefing and presentation to the jury panel.',
     'Originality of concept, IKS depth, societal utility, and presentation carry key marks.'
   ],
-  student_coordinator = 'Aryan Sharma',
+  student_coordinator = 'Shreya Shukla',
   faculty_coordinator = 'Dr. Asha Puran Mam',
   icon_name = 'Cpu',
   updated_at = NOW()
@@ -184,10 +184,11 @@ SET
     'Official Theme: Indian Knowledge System (IKS) / Bhartiya Gyan Parampara.',
     'Poster format: Academic or Cultural Research Poster (A1 or A2 sheet / flex display).',
     'Teams of 1 to 2 members permitted (or individual participation).',
+    'Poster Making Members: Supriya, Nayan.',
     'Bring your own drawing/coloring materials or pre-printed digital research posters.',
     'Evaluation based on relevance to theme, clarity of information, visual aesthetics, and explanation to judges.'
   ],
-  student_coordinator = 'Aryan Sharma',
+  student_coordinator = 'Shreya Shukla',
   faculty_coordinator = 'Dr. Asha Puran Mam',
   icon_name = 'Cpu',
   updated_at = NOW()
@@ -230,12 +231,13 @@ SET
   capacity_unit = 'participants',
   rules = ARRAY[
     'Categories: Thematic Face Painting or Creative Temporary Tattoo Art.',
+    'Members: Shruti, Shreya.',
     'Participants must bring their own skin-friendly, cosmetic-grade paints/inks and brushes.',
     'Time limit: 60 minutes strictly.',
     'Themes include: Indian Folklore, Futuristic Cyberpunk, Nature & Wildlife, or Tribal Heritage.',
     'Every participant must be accompanied by their model.'
   ],
-  student_coordinator = 'Shreya Shukla',
+  student_coordinator = 'Banisha Kumari',
   faculty_coordinator = 'Mrs. Pinky Kumari',
   icon_name = 'Palette',
   updated_at = NOW()

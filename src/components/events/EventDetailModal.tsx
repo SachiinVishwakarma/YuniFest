@@ -122,6 +122,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                   ? '6 Teams (5 members each)' 
                   : event.slug === 'gaming-tournament'
                   ? 'Squads (4 players each)'
+                  : event.slug === 'food-fest-flea-market'
+                  ? '1 Stall / Dept (5 members)'
                   : event.capacity 
                   ? `${event.capacity} ${event.capacity_unit}` 
                   : 'Open Admission'}
@@ -130,35 +132,110 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           </div>
 
           {/* Coordinators Contact Details */}
-          <div className="p-5 rounded-2xl bg-white border-[1.5px] border-slate-900 shadow-sm space-y-2">
-            <h3 className="font-headline font-bold text-xs uppercase tracking-wider text-slate-900">
-              Student Event Coordinator
-            </h3>
-            <div className="text-xs font-mono">
-              <span className="text-slate-500 block">Official Coordinator:</span>
-              <div className="flex flex-wrap items-center gap-2 mt-1">
-                <span className="font-bold text-slate-950 text-base">{event.student_coordinator}</span>
-                {(() => {
-                  const matchedCoord = OFFICIAL_COORDINATORS.find(
-                    (c) =>
-                      c.studentCoordinator.toLowerCase().includes(event.student_coordinator.toLowerCase()) ||
-                      event.student_coordinator.toLowerCase().includes(c.studentCoordinator.toLowerCase())
-                  );
-                  if (!matchedCoord?.studentPhone) return null;
-                  return (
-                    <a
-                      href={`tel:${matchedCoord.studentPhone.replace(/\s+/g, '')}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E0E7FF] border border-blue-300 text-xs font-bold text-[#2B59FF] hover:bg-[#2B59FF] hover:text-white transition-all shadow-sm"
-                      title={`Call ${event.student_coordinator}`}
-                    >
-                      <Phone className="w-3 h-3 text-[#2B59FF] group-hover:text-white" />
-                      <span>{matchedCoord.studentPhone}</span>
-                    </a>
-                  );
-                })()}
+          {(() => {
+            const matchedCoord = OFFICIAL_COORDINATORS.find(
+              (c) =>
+                c.studentCoordinator.toLowerCase().includes(event.student_coordinator.toLowerCase()) ||
+                event.student_coordinator.toLowerCase().includes(c.studentCoordinator.toLowerCase())
+            );
+
+            return (
+              <div className="p-5 rounded-2xl bg-white border-[1.5px] border-slate-900 shadow-sm space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <h3 className="font-headline font-bold text-xs uppercase tracking-wider text-slate-900">
+                    Event Coordinators &amp; Leadership
+                  </h3>
+                  <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
+                    VERIFIED DESK
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                  {/* Student Coordinator */}
+                  <div className="p-3 rounded-xl bg-[#F6F7F9] border border-slate-200 space-y-1.5">
+                    <span className="text-slate-500 text-[10px] block font-bold uppercase tracking-wider">
+                      Student Coordinator:
+                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-bold text-slate-950 text-sm">{event.student_coordinator}</span>
+                      {matchedCoord?.studentPhone && (
+                        <a
+                          href={`tel:${matchedCoord.studentPhone.replace(/\s+/g, '')}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E0E7FF] border border-blue-300 text-[11px] font-bold text-[#2B59FF] hover:bg-[#2B59FF] hover:text-white transition-all shadow-sm"
+                          title={`Call ${event.student_coordinator}`}
+                        >
+                          <Phone className="w-2.5 h-2.5 text-[#2B59FF] group-hover:text-white" />
+                          <span>{matchedCoord.studentPhone}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Faculty Coordinator */}
+                  <div className="p-3 rounded-xl bg-[#F6F7F9] border border-slate-200 space-y-1.5">
+                    <span className="text-slate-500 text-[10px] block font-bold uppercase tracking-wider">
+                      Faculty In-Charge:
+                    </span>
+                    <span className="font-bold text-slate-950 text-sm block">
+                      {event.faculty_coordinator || matchedCoord?.facultyCoordinator || 'Department Faculty'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Team Members / Crew */}
+                {matchedCoord?.crewMembers && matchedCoord.crewMembers.length > 0 && (
+                  <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span className="text-slate-600 font-bold text-[11px]">Event Members / Crew:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {matchedCoord.crewMembers.map((m, mIdx) => (
+                        <span
+                          key={mIdx}
+                          className="px-2.5 py-0.5 rounded-md bg-[#FEF08A] border border-slate-900 text-slate-950 text-[11px] font-bold"
+                        >
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Departmental Food Stall Special Guidelines Box */}
+          {event.slug === 'food-fest-flea-market' && (
+            <div className="p-5 rounded-2xl bg-[#FEF08A]/40 border-[1.5px] border-slate-900 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-base">🍴</span>
+                  <span className="font-headline font-bold text-xs uppercase tracking-wider text-slate-950">
+                    Food Stall Departmental Guidelines
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900 text-slate-950">
+                  ₹999 / STALL
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+                <div className="p-3 rounded-xl bg-white border border-slate-300">
+                  <span className="text-slate-500 block text-[10px] font-bold">TOTAL STALLS:</span>
+                  <strong className="text-slate-950 block mt-0.5">1 per Department</strong>
+                  <span className="text-[10px] text-slate-500">Strictly 1 stall quota</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-slate-300">
+                  <span className="text-slate-500 block text-[10px] font-bold">TEAM SIZE:</span>
+                  <strong className="text-slate-950 block mt-0.5">Only 5 Members</strong>
+                  <span className="text-[10px] text-slate-500">Per food stall team</span>
+                </div>
+                <div className="p-3 rounded-xl bg-white border border-slate-300">
+                  <span className="text-slate-500 block text-[10px] font-bold">REGISTRATION FEE:</span>
+                  <strong className="text-[#2B59FF] block mt-0.5">₹999 / Stall</strong>
+                  <span className="text-[10px] text-slate-500">Includes space &amp; power</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Live 6 Team Slots (For Treasure Hunting) */}
           {event.slug === 'treasure-hunting' && (
