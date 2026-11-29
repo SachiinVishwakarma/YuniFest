@@ -35,6 +35,36 @@ export interface TreasureTeamSlot {
   isOpen: boolean;
 }
 
+export interface GamingTeamMember {
+  id: string;
+  code: string;
+  name: string;
+  studentId: string;
+  phone: string;
+  email: string;
+  institution: string;
+  utr?: string;
+  amount: number;
+  status: RegistrationStatus;
+  receiptUrl?: string;
+  registeredAt: string;
+  gameChoice?: string;
+  gameIgn?: string;
+  gameId?: string;
+  isCaptain: boolean;
+}
+
+export interface GamingTeamSlot {
+  slot: number;
+  teamName: string;
+  members: GamingTeamMember[];
+  memberCount: number;
+  maxMembers: number; // 4
+  isFull: boolean;
+  isOpen: boolean;
+  gameChoice?: string;
+}
+
 class RegistrationStore {
   private events: EventItem[] = [];
   private registrations: RegistrationRecord[] = [];
@@ -860,6 +890,97 @@ class RegistrationStore {
     if (occupiedSlots.length >= 6) {
       return { allowed: false, reason: 'All 6 team slots for Treasure Hunting are taken. Please join an open existing team.' };
     }
+    return { allowed: true };
+  }
+
+  // Helper to extract and segregate Esports Gaming teams (4 members max each, no team limit)
+  // Each registered record represents one paid participant; sub-members in text fields are ignored.
+  getGamingTeams(records?: RegistrationRecord[]): GamingTeamSlot[] {
+    const list = records || this.registrations;
+    const gamingRegs = list.filter(r => {
+      if (r.registration_status === 'rejected') return false;
+      const isDay1Gaming = r.day_1_event_id === 'evt-gaming-tournament' || 
+                           r.selected_events_by_day?.day_1?.slug === 'gaming-tournament' ||
+                           r.selected_events_by_day?.day_1?.id === 'evt-gaming-tournament';
+      const isMainGaming = r.event_id === 'evt-gaming-tournament' || 
+                           r.event_name?.toLowerCase().includes('gaming');
+      return isDay1Gaming || isMainGaming;
+    });
+
+    // Group by normalized team name (case-insensitive)
+    const teamGroups = new Map<string, { originalName: string; members: GamingTeamMember[]; gameChoice?: string }>();
+
+    for (const reg of gamingRegs) {
+      const rawName = (reg.team_name || 'Unnamed Squad').trim();
+      const normKey = rawName.toLowerCase();
+      if (!teamGroups.has(normKey)) {
+        teamGroups.set(normKey, { 
+          originalName: rawName, 
+          members: [],
+          gameChoice: reg.event_specific_data?.gameChoice || (reg.event_name?.toLowerCase().includes('free fire') ? 'Free Fire' : 'BGMI')
+        });
+      }
+      const group = teamGroups.get(normKey)!;
+      // Capped at exactly 4 members per team
+      if (group.members.length < 4) {
+        const isCaptain = group.members.length === 0;
+        group.members.push({
+          id: reg.id,
+          code: reg.registration_code,
+          name: reg.full_name,
+          studentId: reg.student_id_number,
+          phone: reg.mobile,
+          email: reg.email,
+          institution: reg.institution_name,
+          utr: reg.transaction_id,
+          amount: reg.amount_inr || (reg.participant_type === 'ybn_student' ? 399 : 499),
+          status: reg.registration_status,
+          receiptUrl: reg.payment_screenshot_url,
+          registeredAt: reg.created_at,
+          gameChoice: reg.event_specific_data?.gameChoice || group.gameChoice || 'BGMI',
+          gameIgn: reg.event_specific_data?.gameIgn || (reg.event_specific_data?.squadMembers?.[0]?.ign) || 'N/A',
+          gameId: reg.event_specific_data?.gameId || (reg.event_specific_data?.squadMembers?.[0]?.uid) || 'N/A',
+          isCaptain,
+        });
+      }
+    }
+
+    // Build dynamic slots (No team count limit)
+    const slots: GamingTeamSlot[] = [];
+    const teamEntries = Array.from(teamGroups.values());
+
+    for (let i = 0; i < teamEntries.length; i++) {
+      const team = teamEntries[i];
+      slots.push({
+        slot: i + 1,
+        teamName: team.originalName,
+        members: team.members,
+        memberCount: team.members.length,
+        maxMembers: 4,
+        isFull: team.members.length >= 4,
+        isOpen: team.members.length < 4,
+        gameChoice: team.gameChoice,
+      });
+    }
+
+    return slots;
+  }
+
+  // Check if a team name is eligible to join or create for Gaming
+  canJoinGamingTeam(teamName: string, records?: RegistrationRecord[]): { allowed: boolean; reason?: string } {
+    if (!teamName || !teamName.trim()) {
+      return { allowed: false, reason: 'Please provide or select a squad name.' };
+    }
+    const slots = this.getGamingTeams(records);
+    const norm = teamName.trim().toLowerCase();
+    const existing = slots.find(s => s.teamName?.toLowerCase() === norm);
+    if (existing) {
+      if (existing.isFull) {
+        return { allowed: false, reason: `Squad "${existing.teamName}" is already full with 4 members.` };
+      }
+      return { allowed: true };
+    }
+    // New squads have no global limit! Any number of squads can be formed.
     return { allowed: true };
   }
 

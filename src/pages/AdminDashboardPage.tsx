@@ -9,11 +9,12 @@ import { RegistrationDetailModal } from '../components/admin/RegistrationDetailM
 import { EventManagementTab } from '../components/admin/EventManagementTab';
 import { LiveQRCodeModal } from '../components/admin/LiveQRCodeModal';
 import { TreasureHuntTeamsView } from '../components/admin/TreasureHuntTeamsView';
+import { GamingTeamsView } from '../components/admin/GamingTeamsView';
 import { sendRegistrationConfirmationEmail } from '../lib/emailService';
 
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'registrations' | 'treasure-hunting' | 'events'>('registrations');
+  const [activeTab, setActiveTab] = useState<'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'events'>('registrations');
   const [registrations, setRegistrations] = useState<RegistrationRecord[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -127,6 +128,17 @@ export const AdminDashboardPage: React.FC = () => {
             {activeTab === 'treasure-hunting' && (
               <div className="animate-fadeIn">
                 <TreasureHuntTeamsView
+                  registrations={registrations}
+                  onSelectRegistration={(reg) => setSelectedReg(reg)}
+                  onStatusUpdate={handleStatusUpdate}
+                  onRefresh={loadData}
+                />
+              </div>
+            )}
+
+            {activeTab === 'gaming-tournament' && (
+              <div className="animate-fadeIn">
+                <GamingTeamsView
                   registrations={registrations}
                   onSelectRegistration={(reg) => setSelectedReg(reg)}
                   onStatusUpdate={handleStatusUpdate}

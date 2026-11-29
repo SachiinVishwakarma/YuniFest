@@ -151,14 +151,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       setTeamName('');
       setTeamDetails('');
     } else if (nextEvent.slug === 'gaming-tournament') {
-      setTeamName(eventSpecificData.gamingTeamName || '');
-      const format = eventSpecificData.gamingFormat || 'squad';
-      const size = format === 'duo' ? 2 : 4;
-      const squad = eventSpecificData.squadMembers || [];
-      const rosterStr = squad.slice(0, size)
-        .map((m: any, i: number) => `${i + 1}. ${m.name || 'Member'} (IGN: ${m.ign || 'N/A'}, UID: ${m.uid || 'N/A'})`)
-        .join('\n');
-      setTeamDetails(rosterStr);
+      setTeamName(teamName || eventSpecificData.gamingTeamName || '');
+      setTeamDetails(eventSpecificData.gameIgn ? `Player IGN: ${eventSpecificData.gameIgn} | UID: ${eventSpecificData.gameId || ''}` : '');
     } else if (nextEvent.slug === 'face-painting') {
       setTeamName('');
       setTeamDetails(eventSpecificData.modelPartnerName || '');
@@ -260,18 +254,21 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     if (selectedDay1Event) {
       if (selectedDay1Event.slug === 'gaming-tournament') {
         if (!eventSpecificData.gameChoice) errs.gameChoice = "Please select BGMI or Free Fire Max.";
-        if (!teamName.trim()) errs.teamName = "Official Squad / Clan name is required.";
+        if (!teamName.trim()) {
+          errs.teamName = "Official Squad / Clan name is required.";
+        } else {
+          const gamingCheck = registrationStore.canJoinGamingTeam(teamName);
+          if (!gamingCheck.allowed) {
+            errs.teamName = gamingCheck.reason || "Squad is full (4/4 players).";
+          }
+        }
         
-        // Validate squad members depending on team choice (Duo = 2 players, Squad = 4 players)
-        const format = eventSpecificData.gamingFormat || 'squad';
-        const requiredCount = format === 'duo' ? 2 : 4;
-        const squad = eventSpecificData.squadMembers || [];
-        
-        for (let i = 0; i < requiredCount; i++) {
-          const m = squad[i] || {};
-          if (!m.name || !m.name.trim()) errs[`squad_${i}_name`] = `Player ${i + 1} name is required.`;
-          if (!m.ign || !m.ign.trim()) errs[`squad_${i}_ign`] = `Player ${i + 1} IGN is required.`;
-          if (!m.uid || !m.uid.trim()) errs[`squad_${i}_uid`] = `Player ${i + 1} UID is required.`;
+        // Validate individual player credentials (every player pays and registers themselves)
+        if (!eventSpecificData.gameIgn || !eventSpecificData.gameIgn.trim()) {
+          errs.gameIgn = "Your In-Game Name (IGN) is required.";
+        }
+        if (!eventSpecificData.gameId || !eventSpecificData.gameId.trim()) {
+          errs.gameId = "Your In-Game Character UID is required.";
         }
       }
 
@@ -397,13 +394,13 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
           teamName: teamName.trim() || undefined,
           teamDetails: teamDetails.trim() || undefined,
           participationCategory: selectedDay1Event?.slug === 'gaming-tournament'
-            ? (eventSpecificData.gamingFormat === 'duo' ? 'Duo' : 'Squad')
+            ? 'Squad (4 Players)'
             : participationCategory,
           eventSpecificData: {
-            gamingFormat: selectedDay1Event?.slug === 'gaming-tournament' ? (eventSpecificData.gamingFormat || 'squad') : undefined,
-            squadMembers: selectedDay1Event?.slug === 'gaming-tournament'
-              ? (eventSpecificData.squadMembers || []).slice(0, eventSpecificData.gamingFormat === 'duo' ? 2 : 4)
-              : undefined,
+            gamingFormat: selectedDay1Event?.slug === 'gaming-tournament' ? 'squad' : undefined,
+            gameChoice: selectedDay1Event?.slug === 'gaming-tournament' ? (eventSpecificData.gameChoice || 'BGMI (Battlegrounds Mobile)') : undefined,
+            gameIgn: selectedDay1Event?.slug === 'gaming-tournament' ? eventSpecificData.gameIgn : undefined,
+            gameId: selectedDay1Event?.slug === 'gaming-tournament' ? eventSpecificData.gameId : undefined,
             rampWalkTheme: (selectedDay3Event?.slug?.toLowerCase().includes('ramp') || selectedDay3Event?.name?.toLowerCase().includes('ramp'))
               ? (eventSpecificData.rampWalkTheme || 'Waste to Wow (Eco / Upcycled Couture)')
               : undefined,

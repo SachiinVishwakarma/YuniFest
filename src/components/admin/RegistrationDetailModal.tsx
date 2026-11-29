@@ -332,40 +332,56 @@ export const RegistrationDetailModal: React.FC<RegistrationDetailModalProps> = (
             </div>
           </div>
 
-          {/* Esports Duo / Squad Roster (If Registered for Gaming with real squad data) */}
-          {squadMembers && Array.isArray(squadMembers) && squadMembers.length > 0 &&
-           squadMembers.some((m: any) => (m.ign && m.ign.trim() && m.ign.trim() !== 'N/A') || (m.uid && m.uid.trim() && m.uid.trim() !== 'N/A') || (m.name && m.name.trim() && m.name.trim() !== 'Player')) && (
+          {/* Esports Gaming Squad Credentials */}
+          {isGaming && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-[#E0E7FF]/60 border border-blue-300 space-y-3 font-mono text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-blue-950 uppercase font-black flex items-center gap-1.5 text-xs">
                   <Gamepad2 className="w-4 h-4 text-[#2B59FF]" />
-                  <span>ESPORTS {isDuo ? 'DUO ROSTER (2 PLAYERS)' : `SQUAD ROSTER (${squadMembers.length} PLAYERS)`}</span>
+                  <span>ESPORTS SQUAD REGISTRATION (4 PLAYERS ROSTER)</span>
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-300 font-bold">
-                  {eventData.gameChoice || 'Esports'}
+                  {eventData.gameChoice || 'Battle Royale'}
                 </span>
               </div>
 
               {registration.team_name && (
-                <div>
-                  <span className="text-slate-500 text-[10px] block uppercase">Team / Clan Name:</span>
-                  <strong className="text-slate-950 text-sm">{registration.team_name}</strong>
+                <div className="flex items-center justify-between bg-white p-2.5 rounded-xl border border-blue-200">
+                  <div>
+                    <span className="text-slate-500 text-[10px] block uppercase font-bold">Official Squad / Clan Name:</span>
+                    <strong className="text-slate-950 text-sm font-headline">{registration.team_name}</strong>
+                  </div>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold">
+                    Individual Pass Paid
+                  </span>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {squadMembers.map((m: any, i: number) => (
-                  <div key={i} className="p-2.5 rounded-xl bg-white border border-blue-200">
-                    <div className="flex items-center justify-between">
-                      <strong className="text-slate-950 font-bold">{i + 1}. {m.name || 'Player'}</strong>
-                      {i === 0 && <span className="text-[9px] bg-emerald-100 text-emerald-900 px-1.5 py-0.2 rounded font-bold">CAPTAIN</span>}
-                    </div>
-                    <div className="text-slate-600 text-[10px] mt-0.5">
-                      IGN: <span className="text-[#2B59FF] font-bold">{m.ign || 'N/A'}</span> • UID: <span className="text-slate-900 font-bold">{m.uid || 'N/A'}</span>
-                    </div>
+              {/* Player In-Game Credentials */}
+              {(eventData.gameIgn || eventData.gameId) && (
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2.5 rounded-xl bg-white border border-blue-200">
+                    <span className="text-[10px] text-slate-500 uppercase block font-bold">In-Game Name (IGN):</span>
+                    <span className="font-bold text-[#2B59FF] text-xs">{eventData.gameIgn || 'N/A'}</span>
                   </div>
-                ))}
-              </div>
+                  <div className="p-2.5 rounded-xl bg-white border border-blue-200">
+                    <span className="text-[10px] text-slate-500 uppercase block font-bold">Player Character UID:</span>
+                    <span className="font-bold text-slate-950 text-xs">{eventData.gameId || 'N/A'}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Legacy Captain Squad View if present */}
+              {squadMembers && Array.isArray(squadMembers) && squadMembers.length > 0 && (
+                <div className="pt-2 border-t border-blue-200/80">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold block mb-1">
+                    Squad Teammates Status:
+                  </span>
+                  <p className="text-[11px] text-slate-700 leading-tight">
+                    Captain data verified. Teammates must register individually and pay their entry pass fee with Squad Name <strong>"{registration.team_name}"</strong> to confirm their spot.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

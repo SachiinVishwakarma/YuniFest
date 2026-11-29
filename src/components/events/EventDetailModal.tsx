@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EventItem } from '../../types/database';
 import { OFFICIAL_COORDINATORS } from '../../data/coordinators';
-import { X, Calendar, Clock, MapPin, Users, ArrowRight, CheckCircle2, Phone, Compass } from 'lucide-react';
-import { registrationStore, TreasureTeamSlot } from '../../lib/registrationStore';
+import { X, Calendar, Clock, MapPin, Users, ArrowRight, CheckCircle2, Phone, Compass, Gamepad2 } from 'lucide-react';
+import { registrationStore, TreasureTeamSlot, GamingTeamSlot } from '../../lib/registrationStore';
 
 interface EventDetailModalProps {
   event: EventItem | null;
@@ -12,12 +12,18 @@ interface EventDetailModalProps {
 
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClose }) => {
   const [treasureSlots, setTreasureSlots] = useState<TreasureTeamSlot[]>([]);
+  const [gamingSlots, setGamingSlots] = useState<GamingTeamSlot[]>([]);
 
   useEffect(() => {
     if (event?.slug === 'treasure-hunting') {
       setTreasureSlots(registrationStore.getTreasureHuntingTeams());
       registrationStore.getRegistrations().then(regs => {
         setTreasureSlots(registrationStore.getTreasureHuntingTeams(regs));
+      });
+    } else if (event?.slug === 'gaming-tournament') {
+      setGamingSlots(registrationStore.getGamingTeams());
+      registrationStore.getRegistrations().then(regs => {
+        setGamingSlots(registrationStore.getGamingTeams(regs));
       });
     }
   }, [event]);
@@ -114,6 +120,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
               <span className="font-bold text-[#2B59FF]">
                 {event.slug === 'treasure-hunting' 
                   ? '6 Teams (5 members each)' 
+                  : event.slug === 'gaming-tournament'
+                  ? 'Squads (4 players each)'
                   : event.capacity 
                   ? `${event.capacity} ${event.capacity_unit}` 
                   : 'Open Admission'}
@@ -200,6 +208,59 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Live Gaming Squads (For Gaming Tournament) */}
+          {event.slug === 'gaming-tournament' && (
+            <div className="p-5 rounded-2xl bg-[#E0E7FF]/40 border-[1.5px] border-slate-900 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Gamepad2 className="w-4 h-4 text-[#2B59FF]" />
+                  <span className="font-headline font-bold text-xs uppercase tracking-wider text-slate-950">
+                    Live Esports Squads (4 Players Each)
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900">
+                  {gamingSlots.length} SQUADS FORMED
+                </span>
+              </div>
+
+              {gamingSlots.length === 0 ? (
+                <p className="text-xs font-mono text-slate-500 italic p-3 bg-white/60 rounded-xl border border-dashed border-slate-300">
+                  No squads formed yet. Register your pass and found the first squad!
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto">
+                  {gamingSlots.map(slot => (
+                    <div
+                      key={slot.slot}
+                      className={`p-3 rounded-xl border text-xs font-mono flex items-center justify-between bg-white border-slate-900 shadow-sm`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-1.5 py-0.2 rounded bg-slate-900 text-white text-[10px] font-bold">
+                            #{slot.slot}
+                          </span>
+                          <strong className="text-slate-950 font-bold truncate max-w-[120px]">
+                            {slot.teamName}
+                          </strong>
+                        </div>
+                        <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                          {slot.gameChoice || 'Battle Royale'} • {slot.isFull ? '0 spots left' : `${4 - slot.memberCount} spots open`}
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        slot.isFull
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}>
+                        {slot.isFull ? 'FULL (4/4)' : `${slot.memberCount}/4`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

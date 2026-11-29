@@ -16,7 +16,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     capacity: 64,
     capacity_unit: "participants",
     rules: [
-      "Team Lineup: Teams can choose to compete either as a Duo (2 Players) or full Squad (4 Players).",
+      "Team Lineup: Teams compete as a full Squad (4 Players per squad). Every member must register individually with their pass to join the squad.",
       "Participants must choose between BGMI or Free Fire upon registration.",
       "Players must carry their own mobile devices with the respective game updated to the latest patch.",
       "Emulators, hacks, or third-party game modifications will lead to immediate disqualification.",
