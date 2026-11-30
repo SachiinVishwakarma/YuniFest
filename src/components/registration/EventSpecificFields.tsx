@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { EventItem } from '../../types/database';
 import { Gamepad2, Users, Music, Flame, Sparkles, Shirt, Palette, Shield, Compass, CheckCircle2, AlertCircle, Utensils } from 'lucide-react';
-import { registrationStore, TreasureTeamSlot, GamingTeamSlot } from '../../lib/registrationStore';
+import { registrationStore, TreasureTeamSlot, GamingTeamSlot, FoodStallSlot } from '../../lib/registrationStore';
 
 interface EventSpecificFieldsProps {
   event: EventItem;
@@ -14,6 +14,7 @@ interface EventSpecificFieldsProps {
   eventSpecificData: Record<string, any>;
   setEventSpecificData: React.Dispatch<React.SetStateAction<Record<string, any>>>;
   errors: Record<string, string>;
+  participantType?: 'ybn_student' | 'outside_student';
 }
 
 export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
@@ -26,7 +27,8 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
   setTeamDetails,
   eventSpecificData,
   setEventSpecificData,
-  errors
+  errors,
+  participantType = 'ybn_student',
 }) => {
   const slug = event.slug;
 
@@ -35,6 +37,9 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
   );
   const [gamingSlots, setGamingSlots] = useState<GamingTeamSlot[]>(() =>
     registrationStore.getGamingTeams()
+  );
+  const [foodStallSlots, setFoodStallSlots] = useState<FoodStallSlot[]>(() =>
+    registrationStore.getFoodStallTeams()
   );
 
   useEffect(() => {
@@ -45,6 +50,10 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
     } else if (slug === 'gaming-tournament') {
       registrationStore.getRegistrations().then(regs => {
         setGamingSlots(registrationStore.getGamingTeams(regs));
+      });
+    } else if (slug === 'food-fest-flea-market') {
+      registrationStore.getRegistrations().then(regs => {
+        setFoodStallSlots(registrationStore.getFoodStallTeams(regs));
       });
     }
   }, [slug]);
@@ -514,6 +523,21 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
 
   // 5. FOOD FEST & FLEA MARKET (DEPARTMENTAL FOOD STALLS)
   if (slug === 'food-fest-flea-market') {
+    const currentNorm = teamName.trim().toLowerCase();
+    const matchedSlot = foodStallSlots.find(s => s.departmentName.toLowerCase() === currentNorm);
+    const isExistingDept = Boolean(matchedSlot);
+
+    const handleSelectDept = (slot: FoodStallSlot) => {
+      if (!slot.isFull) {
+        setTeamName(slot.departmentName);
+        setEventSpecificData(prev => ({
+          ...prev,
+          foodStallDepartment: slot.departmentName,
+          foodStallConcept: slot.stallConcept || prev.foodStallConcept || '',
+        }));
+      }
+    };
+
     return (
       <div className="p-6 rounded-2xl bg-[#FEF08A]/30 border-[1.5px] border-slate-900 space-y-5">
         <div className="flex items-center justify-between">
@@ -521,8 +545,8 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
             <Utensils className="w-4 h-4 text-amber-700" />
             <span>Departmental Food Stall Registration</span>
           </div>
-          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900 text-slate-950">
-            FEE: ₹999 / STALL
+          <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-900 text-slate-950">
+            ₹399 / MEMBER PASS
           </span>
         </div>
 
@@ -537,56 +561,191 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
             <strong className="text-slate-950 text-xs sm:text-sm">Only 5 Members</strong>
           </div>
           <div className="p-3 rounded-xl bg-white border border-slate-300">
-            <span className="text-slate-500 block text-[10px] font-bold uppercase">Registration Fee:</span>
-            <strong className="text-[#2B59FF] text-xs sm:text-sm">₹999 Per Stall</strong>
+            <span className="text-slate-500 block text-[10px] font-bold uppercase">Entry Pass Fee:</span>
+            <strong className="text-[#2B59FF] text-xs sm:text-sm">₹399 Per Member</strong>
           </div>
         </div>
 
-        {/* Coordinator Footnote */}
-        <div className="p-3 rounded-xl bg-white border border-amber-300 font-mono text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-1.5">
-          <span><strong>Student Coordinator:</strong> Meenu Mahato (+91 62969 82899)</span>
-          <span><strong>Faculty In-Charge:</strong> Dr. Rachna Kumari</span>
+        {/* Active Department Stalls (Cards Grid) */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-xs font-bold text-slate-900 font-mono uppercase">
+              Current Department Food Stalls (Click to Join):
+            </label>
+            <span className="text-xs text-slate-500 font-mono">
+              Max 5 Members / Stall
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-0.5">
+            {foodStallSlots.map((slot) => {
+              const isSelected = teamName.trim().toLowerCase() === slot.departmentName.toLowerCase();
+              const openCount = Math.max(0, 5 - slot.memberCount);
+
+              return (
+                <div
+                  key={slot.slot}
+                  onClick={() => handleSelectDept(slot)}
+                  className={`p-3 rounded-xl border-[1.5px] transition-all flex flex-col justify-between text-left select-none ${
+                    isSelected
+                      ? 'bg-amber-50/80 border-[#2B59FF] shadow-sm ring-2 ring-[#2B59FF]/20'
+                      : slot.isFull
+                      ? 'bg-slate-100 border-slate-300 opacity-60 cursor-not-allowed'
+                      : 'bg-white border-slate-900 hover:border-[#2B59FF] hover:bg-slate-50 cursor-pointer'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white">
+                        STALL #{slot.slot}
+                      </span>
+                      <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                        slot.isFull
+                          ? 'bg-red-50 text-red-700 border-red-200'
+                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      }`}>
+                        {slot.isFull ? 'FULL (5/5)' : `${slot.memberCount}/5 (${openCount} spots)`}
+                      </span>
+                    </div>
+
+                    <div className="font-headline font-bold text-sm text-slate-950 truncate" title={slot.departmentName}>
+                      {slot.departmentName}
+                    </div>
+
+                    {slot.stallConcept && (
+                      <div className="text-[11px] font-mono text-slate-500 truncate">
+                        {slot.stallConcept}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono">
+                    {/* Visual 5 Member Dots */}
+                    <div className="flex items-center gap-1">
+                      {[0, 1, 2, 3, 4].map((idx) => (
+                        <span
+                          key={idx}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            slot.members[idx] ? 'bg-[#2B59FF]' : 'bg-slate-300'
+                          }`}
+                          title={slot.members[idx] ? `Member ${idx + 1}: ${slot.members[idx].name}` : `Spot ${idx + 1}: Open`}
+                        />
+                      ))}
+                    </div>
+
+                    <span className="font-bold text-xs text-[#2B59FF]">
+                      {isSelected ? '✓ SELECTED' : slot.isFull ? 'FULL' : 'JOIN STALL →'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Register New Department Stall Box */}
+            <div
+              onClick={() => {
+                if (isExistingDept) {
+                  setTeamName('');
+                }
+              }}
+              className={`p-3 rounded-xl border-[1.5px] border-dashed transition-all flex flex-col justify-center items-center text-center cursor-pointer min-h-[105px] ${
+                !isExistingDept && teamName.trim()
+                  ? 'bg-amber-50/60 border-amber-600'
+                  : 'bg-slate-50/60 hover:bg-white border-slate-400 hover:border-slate-900'
+              }`}
+            >
+              <span className="font-bold text-xs text-[#2B59FF] block">
+                + Register Department Stall
+              </span>
+              <span className="text-[11px] text-slate-500 font-mono mt-0.5">
+                Enter your department name below
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Stall Name / Theme */}
+        {/* Department Name Input */}
         <div>
-          <label className="block text-xs font-bold text-slate-800 mb-1">
-            Department &amp; Food Stall Concept / Theme <span className="text-red-500">*</span>
+          <label className="block text-xs font-bold text-slate-800 mb-1 font-mono uppercase">
+            Official University Department Name <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
-            value={eventSpecificData.foodStallName !== undefined ? eventSpecificData.foodStallName : teamName}
+            value={teamName}
             onChange={(e) => {
               const val = e.target.value;
               setTeamName(val);
-              setEventSpecificData(prev => ({ ...prev, foodStallName: val }));
+              setEventSpecificData(prev => ({ ...prev, foodStallDepartment: val }));
             }}
-            placeholder="e.g. Dept of Agriculture — Organic Jharkhand Millet Delicacies"
+            placeholder="e.g. Department of Pharmacy / Faculty of Engineering"
             className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 font-bold focus:outline-none"
           />
-          {errors.teamName && <p className="text-xs text-red-600 mt-1">{errors.teamName}</p>}
+
+          {/* Quick Department Suggestion Pills */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+            <span className="text-slate-500">Quick Select:</span>
+            {[
+              'Department of Pharmacy',
+              'Faculty of Engineering',
+              'Department of Agriculture',
+              'Faculty of Nursing',
+              'Department of Computer Science',
+              'Department of Management',
+              'Faculty of Science',
+            ].map((dept) => (
+              <button
+                key={dept}
+                type="button"
+                onClick={() => {
+                  setTeamName(dept);
+                  setEventSpecificData(prev => ({ ...prev, foodStallDepartment: dept }));
+                }}
+                className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-[#FEF08A] transition-colors"
+              >
+                {dept.replace('Department of ', '').replace('Faculty of ', '')}
+              </button>
+            ))}
+          </div>
+
+          {/* Dynamic Helper Guidance */}
+          {teamName.trim() && (
+            <div className="mt-2 font-mono text-xs">
+              {matchedSlot ? (
+                matchedSlot.isFull ? (
+                  <p className="text-red-600 font-bold flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>The food stall for "{matchedSlot.departmentName}" is already full with 5 members.</span>
+                  </p>
+                ) : (
+                  <p className="text-emerald-700 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Joining "{matchedSlot.departmentName}" Food Stall as Member #{matchedSlot.memberCount + 1} of 5 ({5 - matchedSlot.memberCount} spots open). Fee: ₹399</span>
+                  </p>
+                )
+              ) : (
+                <p className="text-[#2B59FF] font-bold flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Founding new Food Stall for "{teamName}" as Member 1 of 5 (Stall Lead). Share this department name with your 4 teammates! Fee: ₹399</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {errors.teamName && <p className="text-xs text-red-600 mt-1 font-mono font-bold">{errors.teamName}</p>}
         </div>
 
-        {/* 5 Stall Members */}
+        {/* Optional Stall Concept / Theme */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-bold text-slate-800">
-              Food Stall Members (Strictly 5 Members Allowed) <span className="text-red-500">*</span>
-            </label>
-            <span className="font-mono text-[10px] text-slate-500">5 Members Mandatory</span>
-          </div>
-          <textarea
-            rows={5}
-            value={eventSpecificData.foodStallMembers !== undefined ? eventSpecificData.foodStallMembers : teamDetails}
-            onChange={(e) => {
-              const val = e.target.value;
-              setTeamDetails(val);
-              setEventSpecificData(prev => ({ ...prev, foodStallMembers: val }));
-            }}
-            placeholder={"1. Lead/In-Charge: Full Name (Roll No / ID)\n2. Member 2: Full Name (Roll No / ID)\n3. Member 3: Full Name (Roll No / ID)\n4. Member 4: Full Name (Roll No / ID)\n5. Member 5: Full Name (Roll No / ID)"}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs text-slate-950 focus:outline-none resize-none font-mono leading-relaxed"
+          <label className="block text-xs font-bold text-slate-800 mb-1">
+            Food Stall Concept / Cuisine Theme (Optional)
+          </label>
+          <input
+            type="text"
+            value={eventSpecificData.foodStallConcept || ''}
+            onChange={(e) => setEventSpecificData(prev => ({ ...prev, foodStallConcept: e.target.value }))}
+            placeholder="e.g. Traditional Jharkhand Delicacies &amp; Herbal Refreshments"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 focus:outline-none"
           />
-          {errors.teamDetails && <p className="text-xs text-red-600 mt-1">{errors.teamDetails}</p>}
         </div>
       </div>
     );
@@ -658,50 +817,92 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
     );
   }
 
-  // 6. SINGING COMPETITION
+  // 6. SINGING COMPETITION (SOLO & MULTI)
   if (slug === 'singing-competition') {
+    const isMulti = participationCategory === 'Multi';
+    const isInternal = participantType === 'ybn_student';
+
     return (
-      <div className="p-6 rounded-2xl bg-[#EDE9FE]/50 border-[1.5px] border-slate-900 space-y-4">
-        <div className="flex items-center gap-2 text-purple-900 text-xs font-bold uppercase tracking-wider">
-          <Music className="w-4 h-4 text-purple-700" />
-          <span>Singing Competition Format</span>
+      <div className="p-6 rounded-2xl bg-[#EDE9FE]/60 border-[1.5px] border-slate-900 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-purple-900 text-xs font-black uppercase tracking-wider">
+            <Music className="w-4 h-4 text-purple-700" />
+            <span>Singing Competition Format</span>
+          </div>
+          <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-900 text-purple-950 uppercase">
+            {isInternal ? 'YBN Internal Student' : 'Visiting College Scholar'}
+          </span>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-800 mb-1.5">
-            Category <span className="text-red-500">*</span>
+          <label className="block text-xs font-bold text-slate-800 mb-1.5 font-mono uppercase">
+            Select Category <span className="text-red-500">*</span>
           </label>
           <div className="grid grid-cols-2 gap-3">
-            {['Solo', 'Duo'].map((cat) => (
+            {['Solo', 'Multi'].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setParticipationCategory(cat)}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border-[1.5px] border-slate-900 transition-all ${
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold border-[1.5px] border-slate-900 transition-all flex items-center justify-center gap-1.5 ${
                   participationCategory === cat
                     ? 'bg-slate-950 text-white shadow-sm'
                     : 'bg-white text-slate-800 hover:bg-slate-100'
                 }`}
               >
-                {cat}
+                <span>{cat === 'Multi' ? 'Multi (Duet / Band / Group)' : 'Solo Vocal'}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {participationCategory === 'Duo' && (
-          <div>
-            <label className="block text-xs font-bold text-slate-800 mb-1">
-              Partner's Full Name &amp; ID Number <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={teamDetails}
-              onChange={(e) => setTeamDetails(e.target.value)}
-              placeholder="e.g. Shalini Roy (ID: YBN/2023/SCI-104)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 focus:outline-none"
-            />
-            {errors.teamDetails && <p className="text-xs text-red-600 mt-1">{errors.teamDetails}</p>}
+        {/* Member names input for Multi category (Supported for both internal and visitors) */}
+        {isMulti && (
+          <div className="space-y-3 pt-3 border-t border-purple-200 animate-fadeIn">
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-1">
+                Band / Group / Performance Act Name (Optional)
+              </label>
+              <input
+                type="text"
+                value={teamName}
+                onChange={(e) => setTeamName(e.target.value)}
+                placeholder="e.g. The Acoustic Echoes / Rhythm & Harmony"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 font-bold focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-slate-800">
+                  {isInternal
+                    ? 'Singing Team Members (Internal YBN Students) *'
+                    : 'Singing Team Members (Visiting College Students) *'}
+                </label>
+                <span className="font-mono text-[10px] text-purple-700 font-bold">
+                  {isInternal ? 'Enter Names & YBN Roll Numbers' : 'Enter Names & College / ID'}
+                </span>
+              </div>
+              <textarea
+                rows={4}
+                value={teamDetails}
+                onChange={(e) => setTeamDetails(e.target.value)}
+                placeholder={
+                  isInternal
+                    ? "Enter all singing partner / member names:\n1. Lead Vocalist: Full Name (Roll No / ID)\n2. Co-Vocalist / Harmonist: Full Name (Roll No / ID)\n3. Instrumental / Member: Full Name (Roll No / ID)"
+                    : "Enter all singing partner / member names:\n1. Lead Vocalist: Full Name (College / ID)\n2. Co-Vocalist / Harmonist: Full Name (College / ID)\n3. Instrumental / Member: Full Name (College / ID)"
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs text-slate-950 focus:outline-none resize-none font-mono leading-relaxed"
+              />
+              {errors.teamDetails && (
+                <p className="text-xs text-red-600 mt-1 font-mono font-bold">{errors.teamDetails}</p>
+              )}
+              <p className="text-[11px] text-slate-500 font-display mt-1">
+                {isInternal
+                  ? 'All co-singers and band members must be currently enrolled YBN University students.'
+                  : 'All co-singers and band members must carry their respective college student ID cards on event day.'}
+              </p>
+            </div>
           </div>
         )}
       </div>

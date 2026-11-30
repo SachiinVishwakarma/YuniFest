@@ -52,7 +52,7 @@ export const RegulationsPage: React.FC = () => {
               <ul className="space-y-3 font-display text-xs sm:text-sm text-slate-800">
                 {[
                   "Dance Competition (Solo, Duo, Group)",
-                  "Singing Competition (Solo & Duo)",
+                  "Singing Competition (Solo & Multi)",
                   "Quiz Competition (Teams of 2)",
                   "Poster Making Competition",
                   "Reel Making Competition (30-60s)",

@@ -48,8 +48,8 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
     selectedEvent.name.toLowerCase().includes('food stall') ||
     selectedEvent.name.toLowerCase().includes('food fest');
 
-  // Pricing: Food Stall = 999, Inside YBN University = 399, Outsiders = 499
-  const amount = isFoodStall ? 999 : (participantType === 'ybn_student' ? 399 : 499);
+  // Pricing: Inside YBN University = 399, Outsiders = 499 (Every food stall member pays their ₹399 festival pass)
+  const amount = participantType === 'ybn_student' ? 399 : 499;
   const officialUpiId = "conference123@fbl";
   const beneficiaryName = "CONFERENCE AND SEMINAR YBN UNIVERSITY";
   const partnerBank = "Federal Bank";
@@ -279,7 +279,7 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
         <div>
           <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
             {isFoodStall
-              ? "DEPARTMENTAL FOOD STALL PASS (5 MEMBERS • ₹999)"
+              ? "DEPARTMENTAL FOOD STALL PASS (₹399 / MEMBER • 5 PER DEPT)"
               : (participantType === 'ybn_student' ? "YBN UNIVERSITY INTERNAL TIER" : "VISITOR TIER (OUTSIDE STUDENT)")}
           </span>
           <h3 className="font-headline font-bold text-lg text-slate-950 mt-0.5">

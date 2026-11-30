@@ -56,7 +56,7 @@ export const OFFICIAL_COORDINATORS: CoordinatorPair[] = [
     studentCoordinator: "Meenu Mahto",
     studentPhone: "62969 82899",
     facultyCoordinator: "Dr. Rachna Kumari",
-    roleNote: "Total: 1 Food Stall per Department • 5 Members Per Stall • Stall Fee: ₹999",
+    roleNote: "Total: 1 Food Stall per Department • 5 Members Per Stall • ₹399 Per Member Pass",
   },
   {
     id: "gaming",

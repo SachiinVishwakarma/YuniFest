@@ -213,7 +213,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                   </span>
                 </div>
                 <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-900 text-slate-950">
-                  ₹999 / STALL
+                  ₹399 / MEMBER PASS
                 </span>
               </div>
 
@@ -229,9 +229,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                   <span className="text-[10px] text-slate-500">Per food stall team</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white border border-slate-300">
-                  <span className="text-slate-500 block text-[10px] font-bold">REGISTRATION FEE:</span>
-                  <strong className="text-[#2B59FF] block mt-0.5">₹999 / Stall</strong>
-                  <span className="text-[10px] text-slate-500">Includes space &amp; power</span>
+                  <span className="text-slate-500 block text-[10px] font-bold">ENTRY PASS FEE:</span>
+                  <strong className="text-[#2B59FF] block mt-0.5">₹399 / Member</strong>
+                  <span className="text-[10px] text-slate-500">All 5 pay ₹399 pass fee</span>
                 </div>
               </div>
             </div>

@@ -65,6 +65,35 @@ export interface GamingTeamSlot {
   gameChoice?: string;
 }
 
+export interface FoodStallMember {
+  id: string;
+  code: string;
+  name: string;
+  studentId: string;
+  phone: string;
+  email: string;
+  institution: string;
+  department?: string;
+  course?: string;
+  utr?: string;
+  amount: number;
+  status: RegistrationStatus;
+  receiptUrl?: string;
+  registeredAt: string;
+  isLead: boolean;
+}
+
+export interface FoodStallSlot {
+  slot: number;
+  departmentName: string;
+  stallConcept?: string;
+  members: FoodStallMember[];
+  memberCount: number;
+  maxMembers: number; // 5
+  isFull: boolean;
+  isOpen: boolean;
+}
+
 class RegistrationStore {
   private events: EventItem[] = [];
   private registrations: RegistrationRecord[] = [];
@@ -981,6 +1010,92 @@ class RegistrationStore {
       return { allowed: true };
     }
     // New squads have no global limit! Any number of squads can be formed.
+    return { allowed: true };
+  }
+
+  // Helper to extract and segregate Departmental Food Stalls (Strictly 1 stall per department, 5 members max, ₹399/person)
+  getFoodStallTeams(records?: RegistrationRecord[]): FoodStallSlot[] {
+    const list = records || this.registrations;
+    const foodRegs = list.filter(r => {
+      if (r.registration_status === 'rejected') return false;
+      const isDay1Food = r.day_1_event_id === 'evt-food-fest' ||
+                         r.selected_events_by_day?.day_1?.slug === 'food-fest-flea-market' ||
+                         r.selected_events_by_day?.day_1?.id === 'evt-food-fest';
+      const isMainFood = r.event_id === 'evt-food-fest' ||
+                         r.event_name?.toLowerCase().includes('food');
+      return isDay1Food || isMainFood;
+    });
+
+    // Group by normalized department name
+    const deptGroups = new Map<string, { originalName: string; stallConcept?: string; members: FoodStallMember[] }>();
+
+    for (const reg of foodRegs) {
+      const rawDept = (reg.department || reg.team_name || reg.event_specific_data?.foodStallDepartment || 'University Department').trim();
+      const normKey = rawDept.toLowerCase();
+
+      if (!deptGroups.has(normKey)) {
+        deptGroups.set(normKey, {
+          originalName: rawDept,
+          stallConcept: reg.event_specific_data?.foodStallConcept || reg.event_specific_data?.foodStallName || undefined,
+          members: [],
+        });
+      }
+
+      const group = deptGroups.get(normKey)!;
+      if (group.members.length < 5) {
+        group.members.push({
+          id: reg.id,
+          code: reg.registration_code,
+          name: reg.full_name,
+          studentId: reg.student_id_number,
+          phone: reg.mobile,
+          email: reg.email,
+          institution: reg.institution_name,
+          department: reg.department,
+          course: reg.course,
+          utr: reg.transaction_id,
+          amount: reg.amount_inr || 399,
+          status: reg.registration_status,
+          receiptUrl: reg.payment_screenshot_url,
+          registeredAt: reg.created_at,
+          isLead: group.members.length === 0,
+        });
+      }
+    }
+
+    const slots: FoodStallSlot[] = [];
+    const entries = Array.from(deptGroups.values());
+    for (let i = 0; i < entries.length; i++) {
+      const dept = entries[i];
+      slots.push({
+        slot: i + 1,
+        departmentName: dept.originalName,
+        stallConcept: dept.stallConcept,
+        members: dept.members,
+        memberCount: dept.members.length,
+        maxMembers: 5,
+        isFull: dept.members.length >= 5,
+        isOpen: dept.members.length < 5,
+      });
+    }
+
+    return slots;
+  }
+
+  // Check if a department is eligible to join or register for Food Stall
+  canJoinFoodStallTeam(departmentName: string, records?: RegistrationRecord[]): { allowed: boolean; reason?: string } {
+    if (!departmentName || !departmentName.trim()) {
+      return { allowed: false, reason: 'Department Name is required.' };
+    }
+    const slots = this.getFoodStallTeams(records);
+    const norm = departmentName.trim().toLowerCase();
+    const existing = slots.find(s => s.departmentName.toLowerCase() === norm);
+    if (existing) {
+      if (existing.isFull) {
+        return { allowed: false, reason: `The food stall for "${existing.departmentName}" is already full with 5 members.` };
+      }
+      return { allowed: true };
+    }
     return { allowed: true };
   }
 

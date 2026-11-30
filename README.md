@@ -29,7 +29,7 @@
 - **Dance Competition:** Student Coordinator: Antara Chakraborty; Faculty Coordinator: Sheetal Sir.
 - **Singing Competition:** Student Coordinator: Varshana Chatterjee; Faculty Coordinator: Dr. Madhumati Mam.
 - **Treasure Hunting:** Student Coordinator: Agrani Shrivastava; Faculty Coordinator: Dr. Sapna Kasari.
-- **Food Stall & Flea Market:** Student Coordinator: Meenu Mahato (62969 82899); Faculty Coordinator: Dr. Rachna Kumari. Rules: 1 stall per department, 5 members per stall, registration fee: ₹999.
+- **Food Stall & Flea Market:** Student Coordinator: Meenu Mahato (62969 82899); Faculty Coordinator: Dr. Rachna Kumari. Rules: 1 stall per department, 5 members per stall, registration fee: ₹399 per member pass (like Treasure Hunt under Department Name).
 - **Gaming Tournament (Free Fire & BGMI):** Student Coordinator: Rounak Dubey; Faculty Coordinator: Neha Lakra Mam.
 - **Mimicry & Stand-up Comedy:** Student Coordinator: Astha Kachhap; Faculty Coordinator: Abhilasha Mam.
 - **Model Presentation & Poster Making:** Student Coordinator: Shreya Shukla (+91 98355 38299); Faculty Coordinator: Dr. Asha Puran Mam; Poster Making Members: Supriya, Nayan.

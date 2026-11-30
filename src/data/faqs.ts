@@ -38,7 +38,7 @@ export const FEST_FAQS: FAQItem[] = [
   {
     category: "registration",
     question: "What are the rules and registration fee for Food Stalls?",
-    answer: "Each university department is permitted strictly 1 food stall. Each food stall team must consist of exactly 5 members. The registration fee is ₹999 per stall, covering official stall allotment, electricity access, and university hygiene clearance.",
+    answer: "Each university department is permitted strictly 1 food stall, with exactly 5 members per stall team. Like Treasure Hunt, each member registers individually with their own ₹399 festival pass under their department name.",
   },
   {
     category: "general",

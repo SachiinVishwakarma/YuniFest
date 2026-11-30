@@ -10,11 +10,12 @@ import { EventManagementTab } from '../components/admin/EventManagementTab';
 import { LiveQRCodeModal } from '../components/admin/LiveQRCodeModal';
 import { TreasureHuntTeamsView } from '../components/admin/TreasureHuntTeamsView';
 import { GamingTeamsView } from '../components/admin/GamingTeamsView';
+import { FoodStallTeamsView } from '../components/admin/FoodStallTeamsView';
 import { sendRegistrationConfirmationEmail } from '../lib/emailService';
 
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'events'>('registrations');
+  const [activeTab, setActiveTab] = useState<'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'food-stalls' | 'events'>('registrations');
   const [registrations, setRegistrations] = useState<RegistrationRecord[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -139,6 +140,17 @@ export const AdminDashboardPage: React.FC = () => {
             {activeTab === 'gaming-tournament' && (
               <div className="animate-fadeIn">
                 <GamingTeamsView
+                  registrations={registrations}
+                  onSelectRegistration={(reg) => setSelectedReg(reg)}
+                  onStatusUpdate={handleStatusUpdate}
+                  onRefresh={loadData}
+                />
+              </div>
+            )}
+
+            {activeTab === 'food-stalls' && (
+              <div className="animate-fadeIn">
+                <FoodStallTeamsView
                   registrations={registrations}
                   onSelectRegistration={(reg) => setSelectedReg(reg)}
                   onStatusUpdate={handleStatusUpdate}

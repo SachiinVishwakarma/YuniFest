@@ -53,7 +53,7 @@ export interface RegistrationRecord {
   semester?: string;
   student_id_number: string;
   id_card_confirmed: boolean;
-  participation_category?: string; // Solo, Duo, Group
+  participation_category?: string; // Solo, Multi, Duo, Group
   team_name?: string;
   team_details?: string;
   day_1_event_id?: string;

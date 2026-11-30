@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, LogOut, QrCode, Globe, CheckCircle2, AlertTriangle, Settings, Compass, Folder, Gamepad2 } from 'lucide-react';
+import { Shield, LogOut, QrCode, Globe, CheckCircle2, AlertTriangle, Settings, Compass, Folder, Gamepad2, Utensils } from 'lucide-react';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { GOOGLE_DRIVE_FOLDER_URL } from '../../lib/driveUpload';
 
 interface AdminNavbarProps {
   onOpenLiveQR: () => void;
   onLogout: () => void;
-  activeTab: 'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'events';
-  setActiveTab: (tab: 'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'events') => void;
+  activeTab: 'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'food-stalls' | 'events';
+  setActiveTab: (tab: 'registrations' | 'treasure-hunting' | 'gaming-tournament' | 'food-stalls' | 'events') => void;
 }
 
 export const AdminNavbar: React.FC<AdminNavbarProps> = ({
@@ -93,6 +93,19 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
               >
                 <Gamepad2 className="w-3 h-3 text-[#2B59FF]" />
                 <span>Gaming Esports (4/Team)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('food-stalls')}
+                className={`px-4 py-1.5 rounded-full text-xs font-display font-bold transition-all flex items-center gap-1.5 ${
+                  activeTab === 'food-stalls'
+                    ? 'bg-slate-950 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-950'
+                }`}
+              >
+                <Utensils className="w-3 h-3 text-amber-600" />
+                <span>Food Stalls (5/Dept)</span>
               </button>
 
               <button

@@ -350,13 +350,16 @@ export const PassCard: React.FC<PassCardProps> = ({ registration }) => {
           </div>
         )}
 
-        {/* Team details if present */}
-        {registration.team_name && !squadMembers && (
+        {/* Team / Member details if present */}
+        {(registration.team_name || registration.team_details) && !squadMembers && (
           <div className="py-4 border-b-[1.5px] border-slate-900/10 font-mono text-xs">
             <span className="text-slate-500 uppercase font-bold text-[10px] block">
-              TEAM / CREW / PROJECT:
+              {registration.team_name ? 'TEAM / CREW / ACT:' : 'MEMBERS / CO-PERFORMERS:'}
             </span>
-            <span className="font-bold text-slate-950">{registration.team_name}</span>
+            {registration.team_name && <span className="font-bold text-slate-950 block">{registration.team_name}</span>}
+            {registration.team_details && (
+              <span className="text-slate-700 text-[11px] block mt-1 whitespace-pre-wrap leading-relaxed">{registration.team_details}</span>
+            )}
           </div>
         )}
 

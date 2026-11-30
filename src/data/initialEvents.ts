@@ -143,7 +143,8 @@ export const INITIAL_EVENTS: EventItem[] = [
     rules: [
       "Total Food Stalls: Strictly 1 food stall per university department.",
       "Per Food Stall Members: Exactly 5 members permitted per food stall team.",
-      "Registration Fee: ₹999 per food stall (All-inclusive official stall space & power access).",
+      "Registration Fee: ₹399 per member (Every member pays their individual festival pass fee).",
+      "Department Segregation: Team members register under their official University Department Name.",
       "Stall allotments are coordinated directly by the organizing committee.",
       "Strict food safety and cleanliness hygiene standards must be upheld at all times.",
       "All registered YUNIFEST attendees enjoy open entry to the food arena."
@@ -243,7 +244,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     capacity: 40,
     capacity_unit: "participants",
     rules: [
-      "Categories: Solo or Duo vocal performance.",
+      "Categories: Solo or Multi vocal performance (Open to both internal YBN students and external visiting scholars).",
       "Time limit: 3-4 minutes per performance.",
       "Live acoustic instruments or standard karaoke backing tracks permitted.",
       "Judging based on pitch, rhythm, vocal modulation, and overall delivery."

@@ -283,13 +283,14 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       }
 
       if (selectedDay1Event.slug === 'food-fest-flea-market' || selectedDay1Event.id === 'evt-food-fest') {
-        const stallTitle = eventSpecificData.foodStallName || teamName;
-        if (!stallTitle.trim()) {
-          errs.teamName = "Department Food Stall name / cuisine concept is required.";
-        }
-        const members = eventSpecificData.foodStallMembers || teamDetails;
-        if (!members.trim()) {
-          errs.teamDetails = "Please list the 5 food stall team members.";
+        const targetDept = (eventSpecificData.foodStallDepartment || department || teamName || '').trim();
+        if (!targetDept) {
+          errs.teamName = "Department Name is required for your food stall.";
+        } else {
+          const stallCheck = registrationStore.canJoinFoodStallTeam(targetDept);
+          if (!stallCheck.allowed) {
+            errs.teamName = stallCheck.reason || "This department stall is already full (5/5 members).";
+          }
         }
       }
     }
@@ -301,8 +302,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
         if (!teamDetails.trim()) errs.teamDetails = "Please specify member names with IDs.";
       }
 
-      if (selectedDay2Event.slug === 'singing-competition' && participationCategory === 'Duo') {
-        if (!teamDetails.trim()) errs.teamDetails = "Please provide partner's name and ID number.";
+      if (selectedDay2Event.slug === 'singing-competition' && (participationCategory === 'Multi' || participationCategory === 'Duo')) {
+        if (!teamDetails.trim()) errs.teamDetails = "Please provide singing team / member names.";
       }
 
       if (selectedDay2Event.slug === 'treasure-hunting') {
@@ -357,7 +358,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   };
 
   const isFoodStallSelected = selectedDay1Event?.slug === 'food-fest-flea-market' || selectedDay1Event?.id === 'evt-food-fest';
-  const feeAmount = isFoodStallSelected ? 999 : (participantType === 'ybn_student' ? 399 : 499);
+  const feeAmount = participantType === 'ybn_student' ? 399 : 499;
 
   // Build composite event summary
   const selectedDayNames: string[] = [];
@@ -371,7 +372,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     slug: selectedDay1Event?.slug || selectedDay2Event?.slug || selectedDay3Event?.slug || 'fest-pass',
     name: selectedDayNames.join(' • '),
     description: isFoodStallSelected
-      ? 'Departmental Food Stall Registration (Strictly 1 Stall per Department • 5 Members • ₹999).'
+      ? 'Departmental Food Stall (1 Stall per Dept • 5 Members • ₹399/person).'
       : 'Unified Three-Day Festival Pass with access to competitions and cultural nights.',
     category: isFoodStallSelected ? 'special' : 'cultural',
     event_day: 'tbd',
@@ -405,12 +406,22 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
           semester: participantType === 'ybn_student' ? semester : undefined,
           studentIdNumber: studentIdNumber.trim(),
           idCardConfirmed,
-          teamName: teamName.trim() || undefined,
+          teamName: selectedDay1Event?.slug === 'food-fest-flea-market'
+            ? (eventSpecificData.foodStallDepartment || department || teamName).trim()
+            : teamName.trim() || undefined,
           teamDetails: teamDetails.trim() || undefined,
           participationCategory: selectedDay1Event?.slug === 'gaming-tournament'
             ? 'Squad (4 Players)'
+            : selectedDay1Event?.slug === 'food-fest-flea-market'
+            ? 'Department Stall (5 Members)'
             : participationCategory,
           eventSpecificData: {
+            foodStallDepartment: selectedDay1Event?.slug === 'food-fest-flea-market'
+              ? (eventSpecificData.foodStallDepartment || department || teamName).trim()
+              : undefined,
+            foodStallConcept: selectedDay1Event?.slug === 'food-fest-flea-market'
+              ? eventSpecificData.foodStallConcept
+              : undefined,
             gamingFormat: selectedDay1Event?.slug === 'gaming-tournament' ? 'squad' : undefined,
             gameChoice: selectedDay1Event?.slug === 'gaming-tournament' ? (eventSpecificData.gameChoice || 'BGMI (Battlegrounds Mobile)') : undefined,
             gameIgn: selectedDay1Event?.slug === 'gaming-tournament' ? eventSpecificData.gameIgn : undefined,
@@ -835,6 +846,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                   eventSpecificData={eventSpecificData}
                   setEventSpecificData={setEventSpecificData}
                   errors={errors}
+                  participantType={participantType}
                 />
               </div>
             )}
@@ -889,6 +901,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                   eventSpecificData={eventSpecificData}
                   setEventSpecificData={setEventSpecificData}
                   errors={errors}
+                  participantType={participantType}
                 />
               </div>
             )}
@@ -943,6 +956,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                   eventSpecificData={eventSpecificData}
                   setEventSpecificData={setEventSpecificData}
                   errors={errors}
+                  participantType={participantType}
                 />
               </div>
             )}

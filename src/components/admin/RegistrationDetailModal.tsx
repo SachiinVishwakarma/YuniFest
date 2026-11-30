@@ -386,12 +386,17 @@ export const RegistrationDetailModal: React.FC<RegistrationDetailModalProps> = (
           )}
 
           {/* Team / Project details if non-gaming */}
-          {registration.team_name && (!squadMembers || squadMembers.length === 0) && (
+          {(registration.team_name || registration.team_details) && (!squadMembers || squadMembers.length === 0) && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FEF08A]/40 border border-slate-900 text-xs font-mono">
-              <span className="text-slate-700 uppercase font-bold block text-[10px]">TEAM / PROJECT TITLE:</span>
-              <span className="font-bold text-slate-950 text-sm">{registration.team_name}</span>
+              {registration.team_name && (
+                <>
+                  <span className="text-slate-700 uppercase font-bold block text-[10px]">TEAM / PROJECT / BAND TITLE:</span>
+                  <span className="font-bold text-slate-950 text-sm">{registration.team_name}</span>
+                </>
+              )}
               {registration.team_details && (
-                <div className="mt-2 text-slate-800 whitespace-pre-wrap text-[11px] bg-white/80 p-2.5 rounded-xl border border-slate-300">
+                <div className={`${registration.team_name ? 'mt-2' : ''} text-slate-800 whitespace-pre-wrap text-[11px] bg-white/80 p-2.5 rounded-xl border border-slate-300`}>
+                  <span className="text-slate-500 font-bold block text-[10px] mb-1 uppercase">MEMBERS / PARTICIPANTS LIST:</span>
                   {registration.team_details}
                 </div>
               )}
