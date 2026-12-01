@@ -121,7 +121,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                 {event.slug === 'treasure-hunting' 
                   ? '6 Teams (5 members each)' 
                   : event.slug === 'gaming-tournament'
-                  ? 'Squads (4 players each)'
+                  ? '4 Players/Squad (Visitor Team: ₹1,499)'
                   : event.slug === 'food-fest-flea-market'
                   ? '1 Stall / Dept (5 members)'
                   : event.capacity 

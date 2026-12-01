@@ -97,7 +97,7 @@ export const RegisterSuccessPage: React.FC = () => {
                 </span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-display max-w-xl mx-auto">
-                Your payment of <strong>₹{registration.amount_inr || (registration.participant_type === 'ybn_student' ? 399 : 499)}</strong> has been securely logged with Transaction ID <strong>{registration.transaction_id}</strong>.
+                Your payment of <strong>₹{registration.amount_inr || (registration.participant_type === 'ybn_student' ? 399 : 499)}</strong> has been securely logged with UTR Number <strong>{registration.transaction_id}</strong>.
               </p>
             </div>
 
@@ -127,10 +127,16 @@ export const RegisterSuccessPage: React.FC = () => {
                 <div>
                   <span className="text-slate-500 block text-[10px]">EVENT ALLOCATION:</span>
                   <span className="font-bold text-[#2B59FF] text-sm">{registration.event_name}</span>
-                  <span className="text-slate-500 block text-[11px] mt-0.5">Tier: {registration.participant_type === 'ybn_student' ? "YBN Internal (₹399)" : "Visitor / Outside Student (₹499)"}</span>
+                  <span className="text-slate-500 block text-[11px] mt-0.5">
+                    Tier: {registration.amount_inr === 1499
+                      ? "Visitor Gaming Squad (₹1,499)"
+                      : registration.participant_type === 'ybn_student'
+                      ? "YBN Internal (₹399)"
+                      : "Visitor / Outside Student (₹499)"}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px]">TRANSACTION / UTR ID:</span>
+                  <span className="text-slate-500 block text-[10px]">12-DIGIT UTR NUMBER:</span>
                   <span className="font-bold text-slate-950 text-sm select-all">{registration.transaction_id || "Recorded on submission"}</span>
                 </div>
                 <div>

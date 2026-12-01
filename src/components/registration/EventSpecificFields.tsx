@@ -58,12 +58,34 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
     }
   }, [slug]);
 
-  // 1. GAMING TOURNAMENT (Free Fire & BGMI) — Visual Squad Cards Box (4 Players Max)
+  // 1. GAMING TOURNAMENT (Free Fire & BGMI)
+  // Visitors (outside_student): Register full 4-player team together and pay ₹1499
+  // YBN Internal Students: Register single by single (₹399 each) and join/create a squad
   if (slug === 'gaming-tournament') {
+    const isVisitor = participantType === 'outside_student';
     const currentNorm = teamName.trim().toLowerCase();
     const matchedSlot = gamingSlots.find(s => s.teamName?.toLowerCase() === currentNorm);
     const isExistingSquad = Boolean(matchedSlot);
     const gameChoice = eventSpecificData.gameChoice || 'BGMI (Battlegrounds Mobile)';
+
+    const squadMembers = Array.isArray(eventSpecificData.squadMembers) && eventSpecificData.squadMembers.length === 4
+      ? eventSpecificData.squadMembers
+      : [
+          { name: '', ign: '', uid: '', role: 'Player 1 (Team Leader / Captain)' },
+          { name: '', ign: '', uid: '', role: 'Player 2' },
+          { name: '', ign: '', uid: '', role: 'Player 3' },
+          { name: '', ign: '', uid: '', role: 'Player 4' },
+        ];
+
+    const handleSquadMemberChange = (idx: number, field: 'name' | 'ign' | 'uid', val: string) => {
+      setEventSpecificData(prev => {
+        const current = Array.isArray(prev.squadMembers) && prev.squadMembers.length === 4
+          ? [...prev.squadMembers]
+          : [...squadMembers];
+        current[idx] = { ...current[idx], [field]: val };
+        return { ...prev, squadMembers: current };
+      });
+    };
 
     const handleSelectSquad = (slot: GamingTeamSlot) => {
       if (!slot.isFull) {
@@ -75,6 +97,177 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
         }));
       }
     };
+
+    if (isVisitor) {
+      return (
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border-[1.5px] border-slate-900 shadow-sm space-y-5">
+          {/* Clean Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2B59FF]">
+                <Gamepad2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="font-headline font-bold text-sm text-slate-950">
+                  Visitor Esports Squad Entry (4 Players Together)
+                </h4>
+                <p className="text-xs text-slate-500 font-display">
+                  Visiting teams register all 4 players together • ₹1,499 total squad fee
+                </p>
+              </div>
+            </div>
+            <span className="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#FEF08A] text-slate-950 border border-slate-900">
+              ₹1,499 / FULL TEAM
+            </span>
+          </div>
+
+          {/* Rules Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+            <div className="p-3 rounded-xl bg-[#F6F7F9] border border-slate-300">
+              <span className="text-slate-500 block text-[10px] font-bold uppercase">VISITOR FORMAT:</span>
+              <strong className="text-slate-950">Full 4-Player Team</strong>
+            </div>
+            <div className="p-3 rounded-xl bg-[#F6F7F9] border border-slate-300">
+              <span className="text-slate-500 block text-[10px] font-bold uppercase">PAYMENT TYPE:</span>
+              <strong className="text-slate-950">Single Team Payment</strong>
+            </div>
+            <div className="p-3 rounded-xl bg-[#F6F7F9] border border-slate-300">
+              <span className="text-slate-500 block text-[10px] font-bold uppercase">SQUAD ENTRY FEE:</span>
+              <strong className="text-[#2B59FF]">₹1,499 Total</strong>
+            </div>
+          </div>
+
+          {/* 1. Game Selection */}
+          <div>
+            <label className="block text-xs font-bold text-slate-800 mb-1.5 font-mono uppercase">
+              Select Game <span className="text-red-500">*</span>
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {['BGMI (Battlegrounds Mobile)', 'Free Fire Max'].map((game) => (
+                <button
+                  key={game}
+                  type="button"
+                  onClick={() => setEventSpecificData(prev => ({ ...prev, gameChoice: game }))}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border-[1.5px] border-slate-900 transition-all text-center ${
+                    gameChoice === game
+                      ? 'bg-slate-950 text-white shadow-sm'
+                      : 'bg-white text-slate-800 hover:bg-slate-50'
+                  }`}
+                >
+                  {game}
+                </button>
+              ))}
+            </div>
+            {errors.gameChoice && <p className="text-xs text-red-600 mt-1 font-mono">{errors.gameChoice}</p>}
+          </div>
+
+          {/* 2. Squad Name Field */}
+          <div>
+            <label className="block text-xs font-bold text-slate-800 mb-1 font-mono uppercase">
+              Official Squad / Clan Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={teamName}
+              onChange={(e) => {
+                const val = e.target.value;
+                setTeamName(val);
+                setEventSpecificData(prev => ({ ...prev, gamingTeamName: val }));
+              }}
+              placeholder="e.g. Soul Reapers Esports / GodLike X"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-xs sm:text-sm text-slate-950 font-bold focus:outline-none"
+            />
+            {teamName.trim() && matchedSlot && (
+              <p className="mt-1.5 font-mono text-xs text-red-600 font-bold flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>Squad "{matchedSlot.teamName}" is already registered. Please enter a unique squad name.</span>
+              </p>
+            )}
+            {errors.teamName && <p className="text-xs text-red-600 mt-1 font-mono font-bold">{errors.teamName}</p>}
+          </div>
+
+          {/* 3. Full 4-Player Team Roster */}
+          <div className="space-y-3 pt-2 border-t border-slate-200">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-900 font-mono uppercase">
+                Enter All 4 Squad Players <span className="text-red-500">*</span>
+              </label>
+              <span className="font-mono text-[10px] font-bold text-[#2B59FF]">
+                4 PLAYERS REQUIRED
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {squadMembers.map((player: any, idx: number) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl bg-[#F6F7F9] border border-slate-300 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-bold text-slate-950 uppercase">
+                      {idx === 0 ? 'Player 1 — Team Leader / Captain' : `Player ${idx + 1}`}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500">
+                      Included in ₹1,499 Team Pass
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-600 mb-1">
+                        Full Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={player.name || ''}
+                        onChange={(e) => handleSquadMemberChange(idx, 'name', e.target.value)}
+                        placeholder={idx === 0 ? 'Captain Full Name' : `Player ${idx + 1} Full Name`}
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-400 focus:border-[#2B59FF] text-xs text-slate-950 font-bold focus:outline-none"
+                      />
+                      {errors[`squad_${idx}_name`] && (
+                        <p className="text-[10px] text-red-600 mt-0.5 font-mono">{errors[`squad_${idx}_name`]}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-600 mb-1">
+                        In-Game Name (IGN) <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={player.ign || ''}
+                        onChange={(e) => handleSquadMemberChange(idx, 'ign', e.target.value)}
+                        placeholder="e.g. Mortal_007"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-400 focus:border-[#2B59FF] font-mono text-xs text-slate-950 font-bold focus:outline-none"
+                      />
+                      {errors[`squad_${idx}_ign`] && (
+                        <p className="text-[10px] text-red-600 mt-0.5 font-mono">{errors[`squad_${idx}_ign`]}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-mono font-bold uppercase text-slate-600 mb-1">
+                        Character UID <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={player.uid || ''}
+                        onChange={(e) => handleSquadMemberChange(idx, 'uid', e.target.value)}
+                        placeholder="e.g. 5183920194"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-400 focus:border-[#2B59FF] font-mono text-xs text-slate-950 font-bold focus:outline-none"
+                      />
+                      {errors[`squad_${idx}_uid`] && (
+                        <p className="text-[10px] text-red-600 mt-0.5 font-mono">{errors[`squad_${idx}_uid`]}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="p-5 sm:p-6 rounded-2xl bg-white border-[1.5px] border-slate-900 shadow-sm space-y-5">
@@ -89,7 +282,7 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
                 Esports Battle Royale Tournament
               </h4>
               <p className="text-xs text-slate-500 font-display">
-                4 players per squad • Every member registers &amp; pays individually
+                4 players per squad • Every YBN member registers &amp; pays ₹399 individually
               </p>
             </div>
           </div>

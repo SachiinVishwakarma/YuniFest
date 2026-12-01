@@ -91,8 +91,8 @@ export const GamingTeamsView: React.FC<GamingTeamsViewProps> = ({
               Gaming Esports Squads Segregated by Team Name
             </h2>
             <p className="font-display text-xs sm:text-sm text-slate-800 max-w-2xl leading-relaxed">
-              Open squad tournament (BGMI &amp; Free Fire Max) with exactly 4 members per team. 
-              <strong>Every member pays individually</strong> to register under their squad name. Unpaid names are excluded so only verified registrants form the roster.
+              Open squad tournament (BGMI &amp; Free Fire Max) with 4 members per team.{' '}
+              <strong>Visiting college squads register all 4 players together (₹1,499 team pass)</strong>, while internal YBN students register individually (₹399 each) under their squad name.
             </p>
           </div>
 
@@ -194,6 +194,11 @@ export const GamingTeamsView: React.FC<GamingTeamsViewProps> = ({
                         {slot.gameChoice}
                       </span>
                     )}
+                    {slot.isVisitorBundle && (
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF08A] text-slate-950 border border-slate-900">
+                        VISITOR TEAM (₹1,499)
+                      </span>
+                    )}
                   </div>
 
                   <button
@@ -248,7 +253,7 @@ export const GamingTeamsView: React.FC<GamingTeamsViewProps> = ({
 
                     return (
                       <div
-                        key={member.id}
+                        key={`${member.id}-${mIdx}`}
                         className="p-3 rounded-xl bg-white border border-slate-200 hover:border-slate-900 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
                       >
                         <div className="space-y-1">
@@ -272,7 +277,11 @@ export const GamingTeamsView: React.FC<GamingTeamsViewProps> = ({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-600">
-                            <span>Fee: ₹{member.amount}</span>
+                            <span>
+                              {member.isVisitorBundle && !member.isCaptain
+                                ? 'Fee: Included in ₹1,499 Team Pass'
+                                : `Fee: ₹${member.amount}`}
+                            </span>
                             <span className="text-slate-900 font-bold bg-[#FEF08A] px-1.5 py-0.2 rounded border border-slate-900/30">
                               UTR: {member.utr || 'Pending'}
                             </span>
@@ -281,40 +290,48 @@ export const GamingTeamsView: React.FC<GamingTeamsViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                          {/* Receipt button if uploaded */}
-                          {member.receiptUrl && (
-                            <button
-                              type="button"
-                              onClick={() => setActiveReceiptUrl(member.receiptUrl!)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 text-[#2B59FF] border border-blue-200 text-[10px] font-mono font-bold hover:bg-blue-100 transition-colors"
-                              title="View payment receipt screenshot"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                              <span>Receipt</span>
-                            </button>
-                          )}
+                          {member.isVisitorBundle && !member.isCaptain ? (
+                            <span className={`text-[10px] font-mono font-bold px-2 py-1 rounded-lg border ${badge.bg} ${badge.text}`}>
+                              Team Bundle ({member.status === 'confirmed' ? 'Verified' : member.status})
+                            </span>
+                          ) : (
+                            <>
+                              {/* Receipt button if uploaded */}
+                              {member.receiptUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveReceiptUrl(member.receiptUrl!)}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 text-[#2B59FF] border border-blue-200 text-[10px] font-mono font-bold hover:bg-blue-100 transition-colors"
+                                  title="View payment receipt screenshot"
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                  <span>Receipt</span>
+                                </button>
+                              )}
 
-                          {/* Status selector */}
-                          <select
-                            value={member.status}
-                            onChange={(e) => onStatusUpdate(member.id, e.target.value as RegistrationStatus)}
-                            className={`text-[10px] font-mono font-bold px-2 py-1 rounded-lg border focus:outline-none cursor-pointer ${badge.bg} ${badge.text}`}
-                          >
-                            <option value="confirmed">Verified</option>
-                            <option value="pending">Pending</option>
-                            <option value="rejected">Rejected</option>
-                          </select>
+                              {/* Status selector */}
+                              <select
+                                value={member.status}
+                                onChange={(e) => onStatusUpdate(member.id, e.target.value as RegistrationStatus)}
+                                className={`text-[10px] font-mono font-bold px-2 py-1 rounded-lg border focus:outline-none cursor-pointer ${badge.bg} ${badge.text}`}
+                              >
+                                <option value="confirmed">Verified</option>
+                                <option value="pending">Pending</option>
+                                <option value="rejected">Rejected</option>
+                              </select>
 
-                          {/* View Full Profile */}
-                          {originalReg && (
-                            <button
-                              type="button"
-                              onClick={() => onSelectRegistration(originalReg)}
-                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono font-bold border border-slate-300 transition-colors"
-                              title="View complete registration modal"
-                            >
-                              View
-                            </button>
+                              {/* View Full Profile */}
+                              {originalReg && (
+                                <button
+                                  type="button"
+                                  onClick={() => onSelectRegistration(originalReg)}
+                                  className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono font-bold border border-slate-300 transition-colors"
+                                  title="View complete registration modal"
+                                >
+                                  View
+                                </button>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>

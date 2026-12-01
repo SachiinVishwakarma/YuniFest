@@ -352,13 +352,15 @@ export const RegistrationDetailModal: React.FC<RegistrationDetailModalProps> = (
                     <strong className="text-slate-950 text-sm font-headline">{registration.team_name}</strong>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold">
-                    Individual Pass Paid
+                    {registration.participant_type === 'outside_student' || eventData.gamingFormat === 'visitor_full_squad' || registration.amount_inr === 1499
+                      ? 'Full Team Paid (₹1,499)'
+                      : 'Individual Pass Paid'}
                   </span>
                 </div>
               )}
 
-              {/* Player In-Game Credentials */}
-              {(eventData.gameIgn || eventData.gameId) && (
+              {/* Player In-Game Credentials (Single Registration) */}
+              {(!squadMembers || !Array.isArray(squadMembers) || squadMembers.length === 0) && (eventData.gameIgn || eventData.gameId) && (
                 <div className="grid grid-cols-2 gap-2">
                   <div className="p-2.5 rounded-xl bg-white border border-blue-200">
                     <span className="text-[10px] text-slate-500 uppercase block font-bold">In-Game Name (IGN):</span>
@@ -371,15 +373,24 @@ export const RegistrationDetailModal: React.FC<RegistrationDetailModalProps> = (
                 </div>
               )}
 
-              {/* Legacy Captain Squad View if present */}
+              {/* Full 4-Player Visitor Squad Roster */}
               {squadMembers && Array.isArray(squadMembers) && squadMembers.length > 0 && (
-                <div className="pt-2 border-t border-blue-200/80">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold block mb-1">
-                    Squad Teammates Status:
+                <div className="pt-2 border-t border-blue-200/80 space-y-2">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold block">
+                    Full 4-Player Squad Roster (Paid Together):
                   </span>
-                  <p className="text-[11px] text-slate-700 leading-tight">
-                    Captain data verified. Teammates must register individually and pay their entry pass fee with Squad Name <strong>"{registration.team_name}"</strong> to confirm their spot.
-                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {squadMembers.map((m: any, idx: number) => (
+                      <div key={idx} className="p-2.5 rounded-xl bg-white border border-blue-200 text-[11px]">
+                        <div className="font-bold text-slate-950">
+                          {idx + 1}. {m.name || `Player ${idx + 1}`}
+                        </div>
+                        <div className="text-slate-600 text-[10px] mt-0.5">
+                          IGN: <strong className="text-[#2B59FF]">{m.ign || 'N/A'}</strong> • UID: <strong className="text-slate-900">{m.uid || 'N/A'}</strong>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

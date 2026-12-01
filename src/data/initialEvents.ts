@@ -16,8 +16,9 @@ export const INITIAL_EVENTS: EventItem[] = [
     capacity: 64,
     capacity_unit: "participants",
     rules: [
-      "Team Lineup: Teams compete as a full Squad (4 Players per squad). Every member must register individually with their pass to join the squad.",
-      "Participants must choose between BGMI or Free Fire upon registration.",
+      "Team Lineup (4 Players per Squad): Visiting college squads register all 4 players together as one full team for ₹1,499.",
+      "YBN University internal students register individually with their ₹399 pass under their squad name.",
+      "Participants must choose between BGMI or Free Fire Max upon registration.",
       "Players must carry their own mobile devices with the respective game updated to the latest patch.",
       "Emulators, hacks, or third-party game modifications will lead to immediate disqualification.",
       "Official YUNIFEST festival pass is required for check-in."

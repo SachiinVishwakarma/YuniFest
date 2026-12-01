@@ -8,7 +8,7 @@ export const FEST_FAQS: FAQItem[] = [
   {
     category: "registration",
     question: "What is the registration fee for YUNIFEST 2026?",
-    answer: "The entry pass fee is ₹399 for internal YBN University students and ₹499 for visiting college scholars. Complete your registration form, transfer via UPI QR, and submit your UTR ID for desk verification to receive your confirmed digital pass.",
+    answer: "The entry pass fee is ₹399 for internal YBN University students and ₹499 for visiting college scholars (Visiting Gaming Esports squads pay ₹1,499 for the full 4-player team). Complete your registration form, transfer via UPI QR, and submit your 12-digit UTR number for desk verification to receive your confirmed digital pass.",
   },
   {
     category: "eligibility",

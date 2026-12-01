@@ -152,7 +152,24 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       setTeamDetails('');
     } else if (nextEvent.slug === 'gaming-tournament') {
       setTeamName(teamName || eventSpecificData.gamingTeamName || '');
-      setTeamDetails(eventSpecificData.gameIgn ? `Player IGN: ${eventSpecificData.gameIgn} | UID: ${eventSpecificData.gameId || ''}` : '');
+      if (participantType === 'outside_student') {
+        setEventSpecificData(prev => {
+          const list = Array.isArray(prev.squadMembers) && prev.squadMembers.length === 4
+            ? [...prev.squadMembers]
+            : [
+                { name: '', ign: '', uid: '', role: 'Player 1 (Team Leader / Captain)' },
+                { name: '', ign: '', uid: '', role: 'Player 2' },
+                { name: '', ign: '', uid: '', role: 'Player 3' },
+                { name: '', ign: '', uid: '', role: 'Player 4' },
+              ];
+          if (!list[0]?.name && fullName.trim()) {
+            list[0] = { ...list[0], name: fullName.trim() };
+          }
+          return { ...prev, squadMembers: list };
+        });
+      } else {
+        setTeamDetails(eventSpecificData.gameIgn ? `Player IGN: ${eventSpecificData.gameIgn} | UID: ${eventSpecificData.gameId || ''}` : '');
+      }
     } else if (nextEvent.slug === 'face-painting') {
       setTeamName('');
       setTeamDetails(eventSpecificData.modelPartnerName || '');
@@ -254,21 +271,40 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     if (selectedDay1Event) {
       if (selectedDay1Event.slug === 'gaming-tournament') {
         if (!eventSpecificData.gameChoice) errs.gameChoice = "Please select BGMI or Free Fire Max.";
+        const isVisitor = participantType === 'outside_student';
+
         if (!teamName.trim()) {
           errs.teamName = "Official Squad / Clan name is required.";
         } else {
-          const gamingCheck = registrationStore.canJoinGamingTeam(teamName);
+          const gamingCheck = registrationStore.canJoinGamingTeam(teamName, undefined, isVisitor);
           if (!gamingCheck.allowed) {
             errs.teamName = gamingCheck.reason || "Squad is full (4/4 players).";
           }
         }
-        
-        // Validate individual player credentials (every player pays and registers themselves)
-        if (!eventSpecificData.gameIgn || !eventSpecificData.gameIgn.trim()) {
-          errs.gameIgn = "Your In-Game Name (IGN) is required.";
-        }
-        if (!eventSpecificData.gameId || !eventSpecificData.gameId.trim()) {
-          errs.gameId = "Your In-Game Character UID is required.";
+
+        if (isVisitor) {
+          // Visitor teams register all 4 players together (₹1499 full squad fee)
+          const members = (eventSpecificData.squadMembers || []) as Array<{ name?: string; ign?: string; uid?: string }>;
+          for (let i = 0; i < 4; i++) {
+            const p = members[i] || {};
+            if (!p.name || !p.name.trim()) {
+              errs[`squad_${i}_name`] = `Player ${i + 1} full name is required.`;
+            }
+            if (!p.ign || !p.ign.trim()) {
+              errs[`squad_${i}_ign`] = `Player ${i + 1} IGN is required.`;
+            }
+            if (!p.uid || !p.uid.trim()) {
+              errs[`squad_${i}_uid`] = `Player ${i + 1} Character UID is required.`;
+            }
+          }
+        } else {
+          // Internal YBN students register individually (₹399 per student)
+          if (!eventSpecificData.gameIgn || !eventSpecificData.gameIgn.trim()) {
+            errs.gameIgn = "Your In-Game Name (IGN) is required.";
+          }
+          if (!eventSpecificData.gameId || !eventSpecificData.gameId.trim()) {
+            errs.gameId = "Your In-Game Character UID is required.";
+          }
         }
       }
 
@@ -341,6 +377,22 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
       window.scrollTo({ top: 250, behavior: 'smooth' });
       return;
     }
+    if (participantType === 'outside_student' && fullName.trim()) {
+      setEventSpecificData(prev => {
+        const list = Array.isArray(prev.squadMembers) && prev.squadMembers.length === 4
+          ? [...prev.squadMembers]
+          : [
+              { name: '', ign: '', uid: '', role: 'Player 1 (Team Leader / Captain)' },
+              { name: '', ign: '', uid: '', role: 'Player 2' },
+              { name: '', ign: '', uid: '', role: 'Player 3' },
+              { name: '', ign: '', uid: '', role: 'Player 4' },
+            ];
+        if (!list[0]?.name) {
+          list[0] = { ...list[0], name: fullName.trim() };
+        }
+        return { ...prev, squadMembers: list };
+      });
+    }
     setErrors({});
     setCurrentStep(3);
     window.scrollTo({ top: 200, behavior: 'smooth' });
@@ -358,7 +410,9 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   };
 
   const isFoodStallSelected = selectedDay1Event?.slug === 'food-fest-flea-market' || selectedDay1Event?.id === 'evt-food-fest';
-  const feeAmount = participantType === 'ybn_student' ? 399 : 499;
+  const isGamingSelected = selectedDay1Event?.slug === 'gaming-tournament' || selectedDay1Event?.id === 'evt-gaming-tournament';
+  const isVisitorGaming = participantType === 'outside_student' && isGamingSelected;
+  const feeAmount = isVisitorGaming ? 1499 : (participantType === 'ybn_student' ? 399 : 499);
 
   // Build composite event summary
   const selectedDayNames: string[] = [];
@@ -371,7 +425,9 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     id: selectedDay1Event?.id || selectedDay2Event?.id || selectedDay3Event?.id || 'fest-3day-pass',
     slug: selectedDay1Event?.slug || selectedDay2Event?.slug || selectedDay3Event?.slug || 'fest-pass',
     name: selectedDayNames.join(' • '),
-    description: isFoodStallSelected
+    description: isVisitorGaming
+      ? 'Visitor Esports Full Squad Registration (4 Players Roster • ₹1499 Team Fee).'
+      : isFoodStallSelected
       ? 'Departmental Food Stall (1 Stall per Dept • 5 Members • ₹399/person).'
       : 'Unified Three-Day Festival Pass with access to competitions and cultural nights.',
     category: isFoodStallSelected ? 'special' : 'cultural',
@@ -409,9 +465,13 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
           teamName: selectedDay1Event?.slug === 'food-fest-flea-market'
             ? (eventSpecificData.foodStallDepartment || department || teamName).trim()
             : teamName.trim() || undefined,
-          teamDetails: teamDetails.trim() || undefined,
+          teamDetails: isVisitorGaming && Array.isArray(eventSpecificData.squadMembers)
+            ? eventSpecificData.squadMembers
+                .map((m: any, idx: number) => `${idx + 1}. ${m.name || 'Player'} (IGN: ${m.ign || 'N/A'} | UID: ${m.uid || 'N/A'})`)
+                .join('\n')
+            : teamDetails.trim() || undefined,
           participationCategory: selectedDay1Event?.slug === 'gaming-tournament'
-            ? 'Squad (4 Players)'
+            ? (isVisitorGaming ? 'Full Squad (4 Players • ₹1499)' : 'Squad (4 Players)')
             : selectedDay1Event?.slug === 'food-fest-flea-market'
             ? 'Department Stall (5 Members)'
             : participationCategory,
@@ -422,10 +482,17 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
             foodStallConcept: selectedDay1Event?.slug === 'food-fest-flea-market'
               ? eventSpecificData.foodStallConcept
               : undefined,
-            gamingFormat: selectedDay1Event?.slug === 'gaming-tournament' ? 'squad' : undefined,
+            gamingFormat: selectedDay1Event?.slug === 'gaming-tournament'
+              ? (isVisitorGaming ? 'visitor_full_squad' : 'squad')
+              : undefined,
             gameChoice: selectedDay1Event?.slug === 'gaming-tournament' ? (eventSpecificData.gameChoice || 'BGMI (Battlegrounds Mobile)') : undefined,
-            gameIgn: selectedDay1Event?.slug === 'gaming-tournament' ? eventSpecificData.gameIgn : undefined,
-            gameId: selectedDay1Event?.slug === 'gaming-tournament' ? eventSpecificData.gameId : undefined,
+            gameIgn: selectedDay1Event?.slug === 'gaming-tournament'
+              ? (isVisitorGaming ? eventSpecificData.squadMembers?.[0]?.ign : eventSpecificData.gameIgn)
+              : undefined,
+            gameId: selectedDay1Event?.slug === 'gaming-tournament'
+              ? (isVisitorGaming ? eventSpecificData.squadMembers?.[0]?.uid : eventSpecificData.gameId)
+              : undefined,
+            squadMembers: isVisitorGaming ? eventSpecificData.squadMembers : undefined,
             rampWalkTheme: (selectedDay3Event?.slug?.toLowerCase().includes('ramp') || selectedDay3Event?.name?.toLowerCase().includes('ramp'))
               ? (eventSpecificData.rampWalkTheme || 'Waste to Wow (Eco / Upcycled Couture)')
               : undefined,
@@ -792,7 +859,9 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                           </span>
                           {evt.capacity && (
                             <span className={`text-[9px] font-mono ${isSelected ? 'text-slate-400' : 'text-slate-500'}`}>
-                              [{evt.capacity} {evt.capacity_unit}]
+                              {participantType === 'outside_student' && evt.slug === 'gaming-tournament'
+                                ? '[4-Player Team • ₹1499]'
+                                : `[${evt.capacity} ${evt.capacity_unit}]`}
                             </span>
                           )}
                         </div>

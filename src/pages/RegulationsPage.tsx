@@ -58,7 +58,7 @@ export const RegulationsPage: React.FC = () => {
                   "Reel Making Competition (30-60s)",
                   "Mimicry Competition",
                   "Stand-up Comedy",
-                  "Gaming Tournament — Free Fire or BGMI",
+                  "Gaming Tournament — Free Fire or BGMI (Visitor Team: ₹1,499 / 4 Players)",
                   "Treasure Hunting (Strictly Capped to 6 Teams of 5)"
                 ].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">

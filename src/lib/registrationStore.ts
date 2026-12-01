@@ -52,6 +52,7 @@ export interface GamingTeamMember {
   gameIgn?: string;
   gameId?: string;
   isCaptain: boolean;
+  isVisitorBundle?: boolean;
 }
 
 export interface GamingTeamSlot {
@@ -63,6 +64,7 @@ export interface GamingTeamSlot {
   isFull: boolean;
   isOpen: boolean;
   gameChoice?: string;
+  isVisitorBundle?: boolean;
 }
 
 export interface FoodStallMember {
@@ -429,9 +431,17 @@ class RegistrationStore {
       };
     }
 
-    // 2. Transaction / UTR ID uniqueness check (across all registrations)
-    if (input.transaction_id && input.transaction_id.trim()) {
-      const cleanTxn = input.transaction_id.trim().toUpperCase();
+    // 2. Strict 12-digit numeric UTR validation & uniqueness check (across all registrations)
+    const rawUtr = (input.transaction_id || '').trim();
+    if (!/^\d{12}$/.test(rawUtr)) {
+      return {
+        success: false,
+        error: `Only a valid 12-digit numeric UTR number is allowed (received "${rawUtr || 'empty'}"). Transaction IDs with letters or invalid length are not accepted.`
+      };
+    }
+
+    if (rawUtr) {
+      const cleanTxn = rawUtr;
       
       // Check local cache
       const isDuplicateTxn = this.registrations.some(
@@ -440,7 +450,7 @@ class RegistrationStore {
       if (isDuplicateTxn) {
         return {
           success: false,
-          error: `Transaction / UTR ID "${input.transaction_id}" has already been used for another registration. Every registration must have a unique payment transaction ID.`
+          error: `UTR Number "${input.transaction_id}" has already been used for another registration. Every registration must have a unique 12-digit UTR.`
         };
       }
 
@@ -456,7 +466,7 @@ class RegistrationStore {
           if (existingTxn && existingTxn.length > 0) {
             return {
               success: false,
-              error: `Transaction / UTR ID "${input.transaction_id}" has already been submitted for registration ${existingTxn[0].registration_code}. Duplicate payment references are not allowed.`
+              error: `UTR Number "${input.transaction_id}" has already been submitted for registration ${existingTxn[0].registration_code}. Duplicate payment references are not allowed.`
             };
           }
         } catch (err) {
@@ -937,21 +947,61 @@ class RegistrationStore {
     });
 
     // Group by normalized team name (case-insensitive)
-    const teamGroups = new Map<string, { originalName: string; members: GamingTeamMember[]; gameChoice?: string }>();
+    const teamGroups = new Map<string, { originalName: string; members: GamingTeamMember[]; gameChoice?: string; isVisitorBundle?: boolean }>();
 
     for (const reg of gamingRegs) {
       const rawName = (reg.team_name || 'Unnamed Squad').trim();
       const normKey = rawName.toLowerCase();
+      const squadList = (reg.event_specific_data?.squadMembers || reg.gaming_squad_members || []) as Array<{ name?: string; ign?: string; uid?: string }>;
+      const validSquadList = Array.isArray(squadList)
+        ? squadList.filter(m => m && (m.name?.trim() || m.ign?.trim() || m.uid?.trim()))
+        : [];
+      const isVisitorSquadBundle =
+        (reg.participant_type === 'outside_student' ||
+          reg.event_specific_data?.gamingFormat === 'visitor_full_squad' ||
+          reg.amount_inr === 1499) &&
+        validSquadList.length > 0;
+
       if (!teamGroups.has(normKey)) {
         teamGroups.set(normKey, { 
           originalName: rawName, 
           members: [],
-          gameChoice: reg.event_specific_data?.gameChoice || (reg.event_name?.toLowerCase().includes('free fire') ? 'Free Fire' : 'BGMI')
+          gameChoice: reg.event_specific_data?.gameChoice || (reg.event_name?.toLowerCase().includes('free fire') ? 'Free Fire' : 'BGMI'),
+          isVisitorBundle: isVisitorSquadBundle,
         });
       }
       const group = teamGroups.get(normKey)!;
-      // Capped at exactly 4 members per team
-      if (group.members.length < 4) {
+      if (isVisitorSquadBundle) {
+        group.isVisitorBundle = true;
+      }
+
+      if (isVisitorSquadBundle) {
+        // Visitor full-team registration (₹1499 pays for all 4 players at once)
+        for (let idx = 0; idx < validSquadList.length && group.members.length < 4; idx++) {
+          const sq = validSquadList[idx];
+          const isCaptain = group.members.length === 0;
+          group.members.push({
+            id: reg.id,
+            code: reg.registration_code,
+            name: sq.name?.trim() || (isCaptain ? reg.full_name : `Player ${idx + 1}`),
+            studentId: isCaptain ? reg.student_id_number : 'Squad Member',
+            phone: isCaptain ? reg.mobile : '',
+            email: isCaptain ? reg.email : '',
+            institution: reg.institution_name,
+            utr: reg.transaction_id,
+            amount: reg.amount_inr || 1499,
+            status: reg.registration_status,
+            receiptUrl: reg.payment_screenshot_url,
+            registeredAt: reg.created_at,
+            gameChoice: reg.event_specific_data?.gameChoice || group.gameChoice || 'BGMI',
+            gameIgn: sq.ign?.trim() || 'N/A',
+            gameId: sq.uid?.trim() || 'N/A',
+            isCaptain,
+            isVisitorBundle: true,
+          });
+        }
+      } else if (group.members.length < 4) {
+        // Internal single-by-single player registration (₹399 per student)
         const isCaptain = group.members.length === 0;
         group.members.push({
           id: reg.id,
@@ -970,6 +1020,7 @@ class RegistrationStore {
           gameIgn: reg.event_specific_data?.gameIgn || (reg.event_specific_data?.squadMembers?.[0]?.ign) || 'N/A',
           gameId: reg.event_specific_data?.gameId || (reg.event_specific_data?.squadMembers?.[0]?.uid) || 'N/A',
           isCaptain,
+          isVisitorBundle: false,
         });
       }
     }
@@ -987,8 +1038,9 @@ class RegistrationStore {
         memberCount: team.members.length,
         maxMembers: 4,
         isFull: team.members.length >= 4,
-        isOpen: team.members.length < 4,
+        isOpen: team.members.length < 4 && !team.isVisitorBundle,
         gameChoice: team.gameChoice,
+        isVisitorBundle: team.isVisitorBundle,
       });
     }
 
@@ -996,7 +1048,7 @@ class RegistrationStore {
   }
 
   // Check if a team name is eligible to join or create for Gaming
-  canJoinGamingTeam(teamName: string, records?: RegistrationRecord[]): { allowed: boolean; reason?: string } {
+  canJoinGamingTeam(teamName: string, records?: RegistrationRecord[], isVisitorFullSquad = false): { allowed: boolean; reason?: string } {
     if (!teamName || !teamName.trim()) {
       return { allowed: false, reason: 'Please provide or select a squad name.' };
     }
@@ -1004,6 +1056,9 @@ class RegistrationStore {
     const norm = teamName.trim().toLowerCase();
     const existing = slots.find(s => s.teamName?.toLowerCase() === norm);
     if (existing) {
+      if (isVisitorFullSquad) {
+        return { allowed: false, reason: `Squad "${existing.teamName}" is already registered. Please enter a unique squad name for your 4-player visitor team.` };
+      }
       if (existing.isFull) {
         return { allowed: false, reason: `Squad "${existing.teamName}" is already full with 4 members.` };
       }

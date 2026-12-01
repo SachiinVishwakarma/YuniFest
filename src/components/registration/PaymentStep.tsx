@@ -48,8 +48,17 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
     selectedEvent.name.toLowerCase().includes('food stall') ||
     selectedEvent.name.toLowerCase().includes('food fest');
 
-  // Pricing: Inside YBN University = 399, Outsiders = 499 (Every food stall member pays their ₹399 festival pass)
-  const amount = participantType === 'ybn_student' ? 399 : 499;
+  // Check if registering for Visitor Gaming Full Squad (₹1499)
+  const isGaming =
+    selectedEvent.slug === 'gaming-tournament' ||
+    selectedEvent.id === 'evt-gaming-tournament' ||
+    formData.eventSpecificData?.selectedEventsByDay?.day_1?.slug === 'gaming-tournament' ||
+    selectedEvent.name.toLowerCase().includes('gaming');
+
+  const isVisitorGaming = participantType === 'outside_student' && isGaming;
+
+  // Pricing: Visitor Gaming Full Squad = 1499, Inside YBN University = 399, Outsiders = 499
+  const amount = isVisitorGaming ? 1499 : (participantType === 'ybn_student' ? 399 : 499);
   const officialUpiId = "conference123@fbl";
   const beneficiaryName = "CONFERENCE AND SEMINAR YBN UNIVERSITY";
   const partnerBank = "Federal Bank";
@@ -171,8 +180,9 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
     e.preventDefault();
     setError(null);
 
-    if (!transactionId.trim() || transactionId.trim().length < 6) {
-      setError("Please enter a valid Transaction / UTR ID (minimum 6 characters).");
+    const cleanUtr = transactionId.trim();
+    if (!/^\d{12}$/.test(cleanUtr)) {
+      setError("Only a 12-digit numeric UTR number is allowed. Transaction IDs (letters or non-12-digit numbers) are not accepted.");
       return;
     }
 
@@ -278,7 +288,9 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
       <div className="p-5 rounded-2xl bg-[#F6F7F9] border-[1.5px] border-slate-900 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
-            {isFoodStall
+            {isVisitorGaming
+              ? "VISITOR ESPORTS FULL SQUAD PASS (4 PLAYERS • ₹1499)"
+              : isFoodStall
               ? "DEPARTMENTAL FOOD STALL PASS (₹399 / MEMBER • 5 PER DEPT)"
               : (participantType === 'ybn_student' ? "YBN UNIVERSITY INTERNAL TIER" : "VISITOR TIER (OUTSIDE STUDENT)")}
           </span>
@@ -469,21 +481,33 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
           </div>
         )}
 
-        {/* Transaction / UTR ID */}
+        {/* 12-Digit UTR Number Only */}
         <div>
-          <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-            Transaction ID / UTR Number <span className="text-red-600">*</span>
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+              12-Digit UTR Number Only <span className="text-red-600">*</span>
+            </label>
+            <span className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded border ${
+              transactionId.length === 12
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                : 'bg-amber-50 text-amber-800 border-amber-300'
+            }`}>
+              {transactionId.length} / 12 DIGITS
+            </span>
+          </div>
           <input
             type="text"
+            inputMode="numeric"
+            pattern="\d{12}"
+            maxLength={12}
             required
             value={transactionId}
-            onChange={(e) => setTransactionId(e.target.value.toUpperCase())}
-            placeholder="e.g. 430128910482 or UPI Ref / Txn ID"
-            className="w-full px-4 py-3 rounded-2xl bg-[#F6F7F9] border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-sm font-mono font-bold text-slate-950 focus:outline-none transition-colors"
+            onChange={(e) => setTransactionId(e.target.value.replace(/\D/g, '').slice(0, 12))}
+            placeholder="e.g. 430128910482 (12 digits only)"
+            className="w-full px-4 py-3 rounded-2xl bg-[#F6F7F9] border-[1.5px] border-slate-900 focus:border-[#2B59FF] text-sm font-mono font-bold tracking-wider text-slate-950 focus:outline-none transition-colors"
           />
           <p className="font-mono text-[11px] text-slate-500 mt-1">
-            Must be a unique 12-digit UTR or bank reference ID. Reused or duplicate UTRs are strictly rejected.
+            Only a 12-digit numeric UTR number is allowed (e.g. 430128910482). Transaction IDs (letters or non-12-digit numbers) are not accepted. Duplicate UTRs are rejected.
           </p>
         </div>
 
