@@ -194,6 +194,14 @@ export const PaymentStep: React.FC<PaymentStepProps> = ({
     setIsSubmitting(true);
 
     try {
+      // Verify 12-digit UTR uniqueness BEFORE uploading receipt to Google Drive
+      const utrCheck = await registrationStore.checkUtrAvailability(cleanUtr);
+      if (!utrCheck.available) {
+        setError(utrCheck.error || "This 12-digit UTR number has already been used.");
+        setIsSubmitting(false);
+        return;
+      }
+
       const nowIso = new Date().toISOString();
 
       // Upload screenshot to Google Drive (Do NOT send confirmation email here;

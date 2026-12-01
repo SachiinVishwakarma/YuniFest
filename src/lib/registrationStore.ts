@@ -397,6 +397,48 @@ class RegistrationStore {
     };
   }
 
+  // Shared UTR format + uniqueness verification (local cache + Supabase)
+  async checkUtrAvailability(utr: string): Promise<{ available: boolean; error?: string }> {
+    const cleanUtr = (utr || '').trim();
+    if (!/^\d{12}$/.test(cleanUtr)) {
+      return {
+        available: false,
+        error: `Only a valid 12-digit numeric UTR number is allowed (received "${cleanUtr || 'empty'}"). Transaction IDs with letters or invalid length are not accepted.`
+      };
+    }
+
+    const isDuplicateLocal = this.registrations.some(
+      r => r.transaction_id && r.transaction_id.trim() === cleanUtr
+    );
+    if (isDuplicateLocal) {
+      return {
+        available: false,
+        error: `UTR Number "${cleanUtr}" has already been used for another registration. Every registration must have a unique 12-digit UTR.`
+      };
+    }
+
+    if (isSupabaseConfigured) {
+      try {
+        const { data: existingTxn } = await supabase
+          .from('registrations')
+          .select('id, registration_code')
+          .ilike('transaction_id', cleanUtr)
+          .limit(1);
+
+        if (existingTxn && existingTxn.length > 0) {
+          return {
+            available: false,
+            error: `UTR Number "${cleanUtr}" has already been submitted for registration ${existingTxn[0].registration_code}. Duplicate payment references are not allowed.`
+          };
+        }
+      } catch (err) {
+        console.warn('Supabase remote txn check note:', err);
+      }
+    }
+
+    return { available: true };
+  }
+
   // Submit a new registration
   async submitRegistration(input: Omit<RegistrationRecord, 'id' | 'registration_code' | 'created_at' | 'registration_status'>): Promise<{ success: boolean; data?: RegistrationRecord; error?: string }> {
     const event = this.getEventBySlugOrId(input.event_id);
@@ -432,47 +474,12 @@ class RegistrationStore {
     }
 
     // 2. Strict 12-digit numeric UTR validation & uniqueness check (across all registrations)
-    const rawUtr = (input.transaction_id || '').trim();
-    if (!/^\d{12}$/.test(rawUtr)) {
+    const utrCheck = await this.checkUtrAvailability(input.transaction_id || '');
+    if (!utrCheck.available) {
       return {
         success: false,
-        error: `Only a valid 12-digit numeric UTR number is allowed (received "${rawUtr || 'empty'}"). Transaction IDs with letters or invalid length are not accepted.`
+        error: utrCheck.error
       };
-    }
-
-    if (rawUtr) {
-      const cleanTxn = rawUtr;
-      
-      // Check local cache
-      const isDuplicateTxn = this.registrations.some(
-        r => r.transaction_id && r.transaction_id.trim().toUpperCase() === cleanTxn
-      );
-      if (isDuplicateTxn) {
-        return {
-          success: false,
-          error: `UTR Number "${input.transaction_id}" has already been used for another registration. Every registration must have a unique 12-digit UTR.`
-        };
-      }
-
-      // Check remote Supabase database
-      if (isSupabaseConfigured) {
-        try {
-          const { data: existingTxn } = await supabase
-            .from('registrations')
-            .select('id, registration_code')
-            .ilike('transaction_id', cleanTxn)
-            .limit(1);
-
-          if (existingTxn && existingTxn.length > 0) {
-            return {
-              success: false,
-              error: `UTR Number "${input.transaction_id}" has already been submitted for registration ${existingTxn[0].registration_code}. Duplicate payment references are not allowed.`
-            };
-          }
-        } catch (err) {
-          console.warn('Supabase remote txn check note:', err);
-        }
-      }
     }
 
     // 3. Student ID & Email duplicate check
@@ -570,7 +577,18 @@ class RegistrationStore {
 
         if (error) {
           console.error('Supabase insert error:', error.message, error);
+          // Roll back optimistic local entry when cloud insert is rejected
+          this.registrations = this.registrations.filter(r => r.id !== newRecord.id);
+          this.saveRegistrations();
+
           if (error.code === '23505') {
+            const errText = `${error.message || ''} ${error.details || ''} ${error.hint || ''}`.toLowerCase();
+            if (errText.includes('transaction_id') || errText.includes('uq_registrations_transaction_id')) {
+              return {
+                success: false,
+                error: `UTR Number "${newRecord.transaction_id}" has already been used for another registration. Duplicate UTR numbers are not allowed.`
+              };
+            }
             return {
               success: false,
               error: `A registration with ID "${newRecord.student_id_number}" or email "${newRecord.email}" already exists for this event.`
@@ -585,6 +603,8 @@ class RegistrationStore {
         }
       } catch (err: any) {
         console.error('Supabase remote push failed:', err);
+        this.registrations = this.registrations.filter(r => r.id !== newRecord.id);
+        this.saveRegistrations();
         return {
           success: false,
           error: `Network error saving to Supabase: ${err.message || 'Check your internet connection'}`
