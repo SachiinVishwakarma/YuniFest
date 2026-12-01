@@ -87,14 +87,16 @@ export const AdminLoginPage: React.FC = () => {
         
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-full bg-white border-[1.5px] border-slate-900 p-1 mx-auto mb-4 shadow-sm flex items-center justify-center overflow-hidden -rotate-6">
-            <img src="/ybn-logo.png" alt="YBN University" className="w-full h-full object-contain animate-spin-slow" />
-          </div>
+          <img
+            src="/Yunifest.png"
+            alt="YUNIFEST 2026 Edition"
+            className="h-11 sm:h-12 w-auto object-contain mx-auto mb-3 select-none"
+          />
           <h2 className="font-headline font-black text-2xl sm:text-3xl text-slate-950 uppercase tracking-tight">
             ORGANIZER <span className="font-script text-[#2B59FF] normal-case text-[1.15em] font-bold">portal ~</span>
           </h2>
           <p className="text-xs text-slate-600 mt-1 font-display">
-            YUNIFEST 2026 Committee &amp; Faculty Access
+            Committee &amp; Faculty Access
           </p>
         </div>
 

@@ -254,6 +254,49 @@
     animation: running-border 3.5s ease infinite;
   }
 
+  /* Moving RGB Neon Contour Border directly around transparent artist PNG */
+  @keyframes rgb-image-border {
+    0% {
+      filter:
+        drop-shadow(2.5px 0 0 #ff1744)
+        drop-shadow(-2.5px 0 0 #00e5ff)
+        drop-shadow(0 -2.5px 0 #ffee00)
+        drop-shadow(0 0 14px rgba(43, 89, 255, 0.7));
+    }
+    25% {
+      filter:
+        drop-shadow(2.5px 0 0 #ffee00)
+        drop-shadow(-2.5px 0 0 #d500f9)
+        drop-shadow(0 -2.5px 0 #00e676)
+        drop-shadow(0 0 14px rgba(0, 229, 255, 0.7));
+    }
+    50% {
+      filter:
+        drop-shadow(2.5px 0 0 #00e676)
+        drop-shadow(-2.5px 0 0 #ff1744)
+        drop-shadow(0 -2.5px 0 #2b59ff)
+        drop-shadow(0 0 14px rgba(213, 0, 249, 0.7));
+    }
+    75% {
+      filter:
+        drop-shadow(2.5px 0 0 #2b59ff)
+        drop-shadow(-2.5px 0 0 #00e676)
+        drop-shadow(0 -2.5px 0 #ff1744)
+        drop-shadow(0 0 14px rgba(255, 23, 68, 0.7));
+    }
+    100% {
+      filter:
+        drop-shadow(2.5px 0 0 #ff1744)
+        drop-shadow(-2.5px 0 0 #00e5ff)
+        drop-shadow(0 -2.5px 0 #ffee00)
+        drop-shadow(0 0 14px rgba(43, 89, 255, 0.7));
+    }
+  }
+
+  .rgb-image-border {
+    animation: rgb-image-border 3.5s linear infinite;
+  }
+
   .glossy-shine {
     background: linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
   }

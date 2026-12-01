@@ -201,48 +201,31 @@ export const MyPassPage: React.FC = () => {
       ctx.fillStyle = glowGrad;
       ctx.fillRect(cardX, cardY, cardWidth, cardHeight);
 
-      // 3. Draw Header: Logo & Branding
-      // Load YBN Logo Image
-      const logoImg = new Image();
-      logoImg.crossOrigin = 'anonymous';
-      logoImg.src = '/ybn-logo.png';
+      // 3. Draw Header: Main YUNIFEST Wordmark Image
+      const yunifestImg = new Image();
+      yunifestImg.crossOrigin = 'anonymous';
+      yunifestImg.src = '/Yunifest.png';
+
       await new Promise((resolve) => {
-        if (logoImg.complete) resolve(null);
+        if (yunifestImg.complete) resolve(null);
         else {
-          logoImg.onload = () => resolve(null);
-          logoImg.onerror = () => resolve(null);
+          yunifestImg.onload = () => resolve(null);
+          yunifestImg.onerror = () => resolve(null);
         }
       });
 
-      // Logo Circular Badge
-      const logoSize = 64;
-      const logoX = cardX + 52;
-      const logoY = cardY + 46;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#0F172A';
-      ctx.stroke();
-      ctx.clip();
-      if (logoImg.width > 0) {
-        ctx.drawImage(logoImg, logoX + 2, logoY + 2, logoSize - 4, logoSize - 4);
+      // Brand Wordmark Image: /Yunifest.png (fallback to text if image fails)
+      if (yunifestImg.width > 0 && yunifestImg.height > 0) {
+        const wordmarkH = 58;
+        const wordmarkW = wordmarkH * (yunifestImg.width / yunifestImg.height);
+        ctx.drawImage(yunifestImg, cardX + 52, cardY + 42, wordmarkW, wordmarkH);
+      } else {
+        ctx.fillStyle = '#0F172A';
+        ctx.font = "bold 38px 'Source Serif 4', Georgia, serif";
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('YUNIFEST 2026', cardX + 52, cardY + 84);
       }
-      ctx.restore();
-
-      // Brand Name: YUNIFEST (Header: Source Serif 4)
-      ctx.fillStyle = '#0F172A';
-      ctx.font = "bold 34px 'Source Serif 4', Georgia, serif";
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillText('YUNIFEST', cardX + 132, cardY + 80);
-
-      // Subtitle: YBN UNIVERSITY • RANCHI (Sub-heading: Roboto Bold)
-      ctx.fillStyle = '#64748B';
-      ctx.font = "700 13px 'Roboto', sans-serif";
-      ctx.fillText('YBN UNIVERSITY  •  RANCHI', cardX + 132, cardY + 104);
 
       // VIP Pass Pill Badge (Top Right: Roboto Bold)
       const badgeW = 200;
@@ -722,18 +705,12 @@ export const MyPassPage: React.FC = () => {
 
                   {/* Top Bar: YUNIFEST Branding */}
                   <div className="flex items-center justify-between pb-3.5 border-b-[1.5px] border-slate-900/10">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-white border-[1.5px] border-slate-900 p-0.5 shadow-xs flex items-center justify-center overflow-hidden">
-                        <img src="/ybn-logo.png" alt="YBN Logo" className="w-full h-full object-contain" />
-                      </div>
-                      <div>
-                        <span className="font-sourceserif font-black text-lg text-slate-950 tracking-tight block leading-none">
-                          YUNIFEST
-                        </span>
-                        <span className="font-roboto font-bold text-[8.5px] text-slate-500 uppercase tracking-widest">
-                          YBN UNIVERSITY • RANCHI
-                        </span>
-                      </div>
+                    <div className="flex items-center">
+                      <img
+                        src="/Yunifest.png"
+                        alt="YUNIFEST 2026 Edition"
+                        className="h-9 sm:h-11 w-auto object-contain object-left select-none"
+                      />
                     </div>
 
                     <span className="font-roboto font-bold text-[9px] px-3 py-1 rounded-full bg-white text-slate-950 border-[1.5px] border-slate-900 shadow-2xs">
@@ -838,18 +815,12 @@ export const MyPassPage: React.FC = () => {
 
                   {/* Top Bar: YUNIFEST Branding + Red NOT FOUND Pill */}
                   <div className="flex items-center justify-between pb-3.5 border-b-[1.5px] border-red-200">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-red-50 border-[1.5px] border-red-500 p-0.5 shadow-xs flex items-center justify-center overflow-hidden">
-                        <img src="/ybn-logo.png" alt="YBN Logo" className="w-full h-full object-contain" />
-                      </div>
-                      <div>
-                        <span className="font-sourceserif font-black text-lg text-slate-950 tracking-tight block leading-none">
-                          YUNIFEST
-                        </span>
-                        <span className="font-roboto font-bold text-[8.5px] text-red-500 uppercase tracking-widest">
-                          YBN UNIVERSITY • RANCHI
-                        </span>
-                      </div>
+                    <div className="flex items-center">
+                      <img
+                        src="/Yunifest.png"
+                        alt="YUNIFEST 2026 Edition"
+                        className="h-9 sm:h-11 w-auto object-contain object-left select-none"
+                      />
                     </div>
 
                     <span className="font-roboto font-bold text-[9px] px-3 py-1 rounded-full bg-red-100 text-red-700 border-[1.5px] border-red-500 shadow-2xs flex items-center gap-1.5">

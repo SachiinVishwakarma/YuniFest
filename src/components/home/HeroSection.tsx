@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Flame } from 'lucide-react';
+import { ArrowUpRight, Flame, Instagram } from 'lucide-react';
 import { CountdownTimer } from './CountdownTimer';
 
 export const HeroSection: React.FC = () => {
@@ -29,10 +29,10 @@ export const HeroSection: React.FC = () => {
   ];
 
   return (
-    <section className="relative pt-20 sm:pt-22 pb-2 sm:pb-3 bg-white text-[#0A367B] overflow-hidden">
+    <section className="relative pt-20 sm:pt-22 pb-2 sm:pb-3 bg-white text-[#0A367B] overflow-x-clip">
       
       {/* 1. Kinetic Ticker Tape matching Screenshot 1 (crisp top/bottom black borders & font-black) */}
-      <div className="w-full border-y-[1.5px] border-slate-900 bg-[#FEF08A] py-1.5 sm:py-2 mb-4 sm:mb-5 overflow-hidden ticker-tape shadow-xs relative z-20">
+      <div className="w-full border-y-[1.5px] border-slate-900 bg-[#FEF08A] py-1.5 sm:py-2 mb-8 sm:mb-11 overflow-hidden ticker-tape shadow-xs relative z-20">
         <div className="flex whitespace-nowrap animate-marquee">
           {[...tickerItems, ...tickerItems, ...tickerItems].map((item, idx) => (
             <div key={idx} className="flex items-center mx-4 sm:mx-6">
@@ -147,33 +147,44 @@ export const HeroSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Video Card matching Screenshot 2 (Crisp solid black border & solid-pop-lg shadow) */}
+          {/* Right Column: Concert Video Card with Balanced DJ Joyu Cutout & Moving RGB Outline */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98, x: 15 }}
             animate={{ opacity: 1, scale: 1, x: 0 }}
             transition={{ duration: 0.7, delay: 0.25 }}
-            className="lg:col-span-6 relative rounded-[28px] sm:rounded-[32px] border-[1.5px] border-slate-900 overflow-hidden bg-slate-950 shadow-solid-pop-lg h-full min-h-[350px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[470px] flex flex-col justify-between text-white group"
+            className="lg:col-span-6 relative h-full min-h-[380px] sm:min-h-[420px] lg:min-h-[450px] xl:min-h-[480px] flex flex-col justify-between text-white group overflow-visible"
           >
-            {/* Authentic Festival Concert Crowd Video Loop in Wide Landscape */}
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              poster="/festival-crowd-poster.jpg"
-              className="absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-105 group-hover:scale-105 transition-transform duration-700"
-            >
-              <source src="/festival-crowd.mp4" type="video/mp4" />
-            </video>
+            {/* Clipped Background Video & Spotlight Layer */}
+            <div className="absolute inset-0 rounded-[28px] sm:rounded-[32px] border-[1.5px] border-slate-900 overflow-hidden bg-slate-950 shadow-solid-pop-lg">
+              {/* Authentic Festival Concert Crowd Video Loop in Wide Landscape */}
+              <video
+                ref={videoRef}
+                autoPlay
+                loop
+                muted
+                playsInline
+                poster="/festival-crowd-poster.jpg"
+                className="absolute inset-0 w-full h-full object-cover filter brightness-75 contrast-110 group-hover:scale-105 transition-transform duration-700"
+              >
+                <source src="/festival-crowd.mp4" type="video/mp4" />
+              </video>
 
-            {/* Subtle Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30 pointer-events-none" />
+              {/* Stage Spotlight & Contrast Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/55 pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_52%,rgba(43,89,255,0.45),rgba(254,240,138,0.18)_45%,transparent_72%)] pointer-events-none" />
+            </div>
 
-            {/* Top Badges: Final Day White Pill + Massive DJ Night Waveform Indicator */}
-            <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-white text-slate-950 border-[1.5px] border-slate-900 font-roboto font-bold text-xs sm:text-sm shadow-xs select-none">
-                Final Day
+            {/* Artist Portrait Cutout: Larger scale, rising cleanly above card on hover while staying below ticker tape */}
+            <img
+              src="/Joyu.png"
+              alt="DJ Joyu — YUNIFEST 2026 Massive DJ Night Headliner"
+              className="rgb-image-border absolute bottom-[44px] sm:bottom-[50px] right-0 sm:right-2 lg:right-3 z-20 h-[84%] sm:h-[88%] lg:h-[90%] w-auto max-w-[64%] sm:max-w-[62%] object-contain object-bottom origin-bottom pointer-events-none select-none group-hover:scale-[1.11] transition-transform duration-500 ease-out"
+            />
+
+            {/* Top Badges Grouped Left so Artist Portrait Stays Clear */}
+            <div className="relative z-30 p-4 sm:p-5 flex flex-wrap items-center gap-2 max-w-[58%] sm:max-w-[54%]">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-slate-950 border-[1.5px] border-slate-900 font-roboto font-bold text-[11px] sm:text-xs shadow-xs select-none">
+                Final Day • Dec 12
               </span>
 
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/20 text-[#FEF08A] font-mono text-[10px] sm:text-[11px] font-bold shadow-xs">
@@ -187,14 +198,40 @@ export const HeroSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Center Area */}
-            <div className="relative z-10 my-auto" />
+            {/* Artist Highlight & Instagram Profile Callout */}
+            <div className="relative z-30 px-4 sm:px-6 my-auto flex flex-col items-start max-w-[46%] sm:max-w-[45%]">
+              <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#CCFF00] text-slate-950 shadow-sm mb-2">
+                LIVE HEADLINER
+              </span>
+              <h3 className="font-headline font-black text-2xl sm:text-4xl lg:text-[2.6rem] text-white tracking-tight leading-none drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]">
+                DJ JOYU
+              </h3>
+              <a
+                href="https://www.instagram.com/dj_joyu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-[#FEF08A] hover:text-slate-950 backdrop-blur-md border border-white/25 text-white font-mono text-[11px] font-bold transition-all shadow-md group/ig"
+              >
+                <Instagram className="w-3.5 h-3.5 text-pink-400 group-hover/ig:text-slate-950 transition-colors" />
+                <span>@dj_joyu</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+            </div>
 
-            {/* Bottom Bar: "A energy packed DJ Perfomance by ???????" in Deep Blue */}
-            <div className="relative z-10 w-full  px-5 sm:px-7 py-3.5 sm:py-4 border-t-[1.5px] border-slate-900 shadow-md">
-              <p className="font-sourceserif font-bold text-white text-sm sm:text-base md:text-lg tracking-wide">
-                A energy packed DJ Perfomance by ???????
+            {/* Bottom Frosted Bar (Rounded bottom matching card, anchors artist cutout cleanly) */}
+            <div className="relative z-30 w-full rounded-b-[27px] sm:rounded-b-[31px] bg-slate-950/85 backdrop-blur-md px-5 sm:px-6 py-3 sm:py-3.5 border-t border-white/15 border-x-[1.5px] border-b-[1.5px] border-slate-900 flex items-center justify-between gap-3">
+              <p className="font-sourceserif font-bold text-white text-xs sm:text-base tracking-wide">
+                An energy-packed DJ Performance by <span className="text-[#FEF08A]">DJ Joyu</span>
               </p>
+              <a
+                href="https://www.instagram.com/dj_joyu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#CCFF00] hover:underline shrink-0"
+              >
+                <span>Instagram</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
             </div>
           </motion.div>
 

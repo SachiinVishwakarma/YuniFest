@@ -41,7 +41,7 @@ export const SchedulePage: React.FC = () => {
       dayNumber: 'Day 3',
       date: 'Dec 12, 2026',
       title: 'Grand Finale & Closing Ceremony',
-      subtitle: 'Runway fashion ramp walk, dignitary felicitations, and open-air mega EDM DJ Night',
+      subtitle: 'Runway fashion ramp walk, dignitary felicitations, and open-air mega EDM DJ Night ft. DJ Joyu',
     },
     {
       id: 'tbd' as const,

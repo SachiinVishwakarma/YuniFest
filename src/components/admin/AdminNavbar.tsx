@@ -24,18 +24,15 @@ export const AdminNavbar: React.FC<AdminNavbarProps> = ({
           
           {/* Brand & Badge */}
           <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-white border-[1.5px] border-slate-900 p-0.5 flex items-center justify-center shadow-sm overflow-hidden -rotate-6">
-                <img src="/ybn-logo.png" alt="YBN University" className="w-full h-full object-contain animate-spin-slow" />
-              </div>
-              <div className="flex flex-col justify-center">
-                <span className="font-headline font-black text-slate-950 text-base leading-none">
-                  YUNIFEST <span className="text-[#2B59FF]">ADMIN</span>
-                </span>
-                <span className="font-mono text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-600 mt-0.5 leading-tight">
-                  YBN University, Ranchi
-                </span>
-              </div>
+            <Link to="/" className="flex items-center gap-2">
+              <img
+                src="/Yunifest.png"
+                alt="YUNIFEST 2026 Edition"
+                className="h-8 sm:h-9 w-auto object-contain object-left select-none"
+              />
+              <span className="font-headline font-black text-[10px] px-2 py-0.5 rounded-full bg-[#E0E7FF] text-[#2B59FF] border border-blue-200 leading-none">
+                ADMIN
+              </span>
             </Link>
 
             {/* Cloud Status Indicator */}

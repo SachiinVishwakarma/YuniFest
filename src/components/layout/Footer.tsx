@@ -315,11 +315,11 @@ export const Footer: React.FC = () => {
         {/* Copyright Strip */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-5 font-mono text-xs">
 
-          {/* Official University Identity */}
-          <div className="flex items-center gap-3">
-            <img src="/ybn-logo.png" alt="YBN University Ranchi" className="w-7 h-7 rounded-full border border-white/20 bg-white object-contain p-0.5 animate-spin-slow" />
+          {/* Official Festival Identity */}
+          <div className="flex flex-wrap items-center gap-3">
+            <img src="/Yunifest.png" alt="YUNIFEST 2026 Edition" className="h-7 sm:h-8 w-auto object-contain select-none" />
             <p className="text-white/60 text-[11px]">
-              © 2026 YBN UNIVERSITY • YUNIFEST. ALL RIGHTS RESERVED.
+              © 2026 YBN UNIVERSITY. ALL RIGHTS RESERVED.
             </p>
           </div>
 

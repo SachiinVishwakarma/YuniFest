@@ -358,8 +358,8 @@ export const INITIAL_EVENTS: EventItem[] = [
   {
     id: "evt-dj-night",
     slug: "dj-night-celebration",
-    name: "Mega DJ Night Celebration",
-    description: "The grand high-energy culmination of YUNIFEST 2026 featuring pulsating EDM beats and laser shows.",
+    name: "Mega DJ Night Celebration ft. DJ Joyu",
+    description: "The grand high-energy culmination of YUNIFEST 2026 featuring DJ Joyu live with pulsating EDM beats and laser shows.",
     category: "special",
     event_day: "day_3",
     timing_display: "Night Finale",

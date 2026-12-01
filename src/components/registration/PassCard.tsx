@@ -76,23 +76,12 @@ export const PassCard: React.FC<PassCardProps> = ({ registration }) => {
 
         {/* Top Header */}
         <div className="flex items-center justify-between pb-6 border-b-[1.5px] border-slate-900/10">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-white border-[1.5px] border-slate-900 p-0.5 shadow-sm flex items-center justify-center overflow-hidden">
-              <img src="/ybn-logo.png" alt="YBN University Emblem" className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-headline font-black text-2xl text-slate-950 tracking-tight">
-                  YUNIFEST
-                </span>
-                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#FEF08A] text-slate-950 border border-slate-900">
-                  2026
-                </span>
-              </div>
-              <p className="font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold">
-                YBN UNIVERSITY • RANCHI, INDIA
-              </p>
-            </div>
+          <div className="flex items-center">
+            <img
+              src="/Yunifest.png"
+              alt="YUNIFEST 2026 Edition"
+              className="h-10 sm:h-12 w-auto object-contain object-left select-none"
+            />
           </div>
 
           <div className="text-right">

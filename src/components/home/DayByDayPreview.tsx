@@ -167,13 +167,13 @@ export const DayByDayPreview: React.FC = () => {
           desc: "Official university felicitation, mementoes, awards, and jury honor rolls.",
         },
         {
-          name: "Mega EDM DJ Night & Celebration",
+          name: "Mega EDM DJ Night ft. DJ Joyu",
           category: "CONCERT",
           venue: "University Festival Arena Grounds",
           eligibility: "All Valid ID / Pass Holders",
           isOutside: true,
           tagColor: "bg-slate-950 text-white",
-          desc: "Electrifying open-air laser EDM live concert closing YUNIFEST 2026 with immense energy.",
+          desc: "Electrifying open-air laser EDM live concert featuring DJ Joyu closing YUNIFEST 2026 with immense energy.",
         },
       ]
     }
