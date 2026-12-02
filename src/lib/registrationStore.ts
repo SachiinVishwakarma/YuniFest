@@ -953,18 +953,25 @@ class RegistrationStore {
   }
 
   // Helper to extract and segregate Esports Gaming teams (4 members max each, no team limit)
-  // Each registered record represents one paid participant; sub-members in text fields are ignored.
+  // Sorted chronologically (oldest first) so the team founder / first member is always Captain.
   getGamingTeams(records?: RegistrationRecord[]): GamingTeamSlot[] {
     const list = records || this.registrations;
-    const gamingRegs = list.filter(r => {
-      if (r.registration_status === 'rejected') return false;
-      const isDay1Gaming = r.day_1_event_id === 'evt-gaming-tournament' || 
-                           r.selected_events_by_day?.day_1?.slug === 'gaming-tournament' ||
-                           r.selected_events_by_day?.day_1?.id === 'evt-gaming-tournament';
-      const isMainGaming = r.event_id === 'evt-gaming-tournament' || 
-                           r.event_name?.toLowerCase().includes('gaming');
-      return isDay1Gaming || isMainGaming;
-    });
+    const gamingRegs = list
+      .filter(r => {
+        if (r.registration_status === 'rejected') return false;
+        const isDay1Gaming = r.day_1_event_id === 'evt-gaming-tournament' || 
+                             r.selected_events_by_day?.day_1?.slug === 'gaming-tournament' ||
+                             r.selected_events_by_day?.day_1?.id === 'evt-gaming-tournament';
+        const isMainGaming = r.event_id === 'evt-gaming-tournament' || 
+                             r.event_name?.toLowerCase().includes('gaming');
+        return isDay1Gaming || isMainGaming;
+      })
+      .sort((a, b) => {
+        const aFounder = a.event_specific_data?.isSquadFounder === true ? 0 : 1;
+        const bFounder = b.event_specific_data?.isSquadFounder === true ? 0 : 1;
+        if (aFounder !== bFounder) return aFounder - bFounder;
+        return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+      });
 
     // Group by normalized team name (case-insensitive)
     const teamGroups = new Map<string, { originalName: string; members: GamingTeamMember[]; gameChoice?: string; isVisitorBundle?: boolean }>();

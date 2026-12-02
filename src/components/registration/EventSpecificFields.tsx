@@ -282,7 +282,7 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
                 Esports Battle Royale Tournament
               </h4>
               <p className="text-xs text-slate-500 font-display">
-                4 players per squad • Every YBN member registers &amp; pays ₹399 individually
+                4 players per squad • First member (founder) is Captain • Every YBN member pays ₹399
               </p>
             </div>
           </div>
@@ -362,9 +362,14 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
                       {slot.teamName}
                     </div>
 
-                    <div className="text-[11px] font-mono text-slate-500">
+                    <div className="text-[11px] font-mono text-slate-500 truncate">
                       {slot.gameChoice || 'Battle Royale'}
                     </div>
+                    {slot.members[0]?.name && (
+                      <div className="text-[10px] font-mono text-slate-700 font-bold truncate">
+                        👑 Captain: {slot.members[0].name}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-mono">
@@ -441,7 +446,9 @@ export const EventSpecificFields: React.FC<EventSpecificFieldsProps> = ({
                 ) : (
                   <p className="text-emerald-700 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Joining Squad "{matchedSlot.teamName}" as Member #{matchedSlot.memberCount + 1} of 4 ({4 - matchedSlot.memberCount} spots open).</span>
+                    <span>
+                      Joining Squad "{matchedSlot.teamName}" (Captain: {matchedSlot.members[0]?.name || 'Founder'}) as Member #{matchedSlot.memberCount + 1} of 4 ({4 - matchedSlot.memberCount} spots open).
+                    </span>
                   </p>
                 )
               ) : (

@@ -345,7 +345,16 @@ export const PassCard: React.FC<PassCardProps> = ({ registration }) => {
             <span className="text-slate-500 uppercase font-bold text-[10px] block">
               {registration.team_name ? 'TEAM / CREW / ACT:' : 'MEMBERS / CO-PERFORMERS:'}
             </span>
-            {registration.team_name && <span className="font-bold text-slate-950 block">{registration.team_name}</span>}
+            {registration.team_name && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-slate-950">{registration.team_name}</span>
+                {(registration.event_specific_data?.isSquadFounder || registration.participation_category?.includes('Captain')) && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FEF08A] text-slate-950 border border-slate-900 font-bold">
+                    👑 SQUAD CAPTAIN
+                  </span>
+                )}
+              </div>
+            )}
             {registration.team_details && (
               <span className="text-slate-700 text-[11px] block mt-1 whitespace-pre-wrap leading-relaxed">{registration.team_details}</span>
             )}

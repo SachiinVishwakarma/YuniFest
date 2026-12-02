@@ -354,7 +354,9 @@ export const RegistrationDetailModal: React.FC<RegistrationDetailModalProps> = (
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold">
                     {registration.participant_type === 'outside_student' || eventData.gamingFormat === 'visitor_full_squad' || registration.amount_inr === 1499
                       ? 'Full Team Paid (₹1,499)'
-                      : 'Individual Pass Paid'}
+                      : eventData.isSquadFounder || registration.participation_category?.includes('Captain')
+                      ? '👑 Squad Captain (Founder)'
+                      : 'Squad Member (Individual Pass)'}
                   </span>
                 </div>
               )}

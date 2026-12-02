@@ -324,7 +324,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                           </strong>
                         </div>
                         <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-                          {slot.gameChoice || 'Battle Royale'} • {slot.isFull ? '0 spots left' : `${4 - slot.memberCount} spots open`}
+                          {slot.gameChoice || 'Battle Royale'} • {slot.members[0]?.name ? `Captain: ${slot.members[0].name} • ` : ''}{slot.isFull ? '0 spots left' : `${4 - slot.memberCount} spots open`}
                         </div>
                       </div>
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${

@@ -412,6 +412,14 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
   const isFoodStallSelected = selectedDay1Event?.slug === 'food-fest-flea-market' || selectedDay1Event?.id === 'evt-food-fest';
   const isGamingSelected = selectedDay1Event?.slug === 'gaming-tournament' || selectedDay1Event?.id === 'evt-gaming-tournament';
   const isVisitorGaming = participantType === 'outside_student' && isGamingSelected;
+  const isYbnGamingFounder = Boolean(
+    isGamingSelected &&
+    participantType === 'ybn_student' &&
+    teamName.trim() &&
+    !registrationStore.getGamingTeams().some(
+      s => s.teamName.toLowerCase() === teamName.trim().toLowerCase()
+    )
+  );
   const feeAmount = isVisitorGaming ? 1499 : (participantType === 'ybn_student' ? 399 : 499);
 
   // Build composite event summary
@@ -471,7 +479,11 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                 .join('\n')
             : teamDetails.trim() || undefined,
           participationCategory: selectedDay1Event?.slug === 'gaming-tournament'
-            ? (isVisitorGaming ? 'Full Squad (4 Players • ₹1499)' : 'Squad (4 Players)')
+            ? (isVisitorGaming
+                ? 'Full Squad (4 Players • ₹1499)'
+                : isYbnGamingFounder
+                ? 'Squad Captain (Founder • 4 Players)'
+                : 'Squad Member (4 Players)')
             : selectedDay1Event?.slug === 'food-fest-flea-market'
             ? 'Department Stall (5 Members)'
             : participationCategory,
@@ -484,6 +496,12 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
               : undefined,
             gamingFormat: selectedDay1Event?.slug === 'gaming-tournament'
               ? (isVisitorGaming ? 'visitor_full_squad' : 'squad')
+              : undefined,
+            isSquadFounder: selectedDay1Event?.slug === 'gaming-tournament' && !isVisitorGaming
+              ? isYbnGamingFounder
+              : undefined,
+            squadRole: selectedDay1Event?.slug === 'gaming-tournament' && !isVisitorGaming
+              ? (isYbnGamingFounder ? 'Captain (Team Founder)' : 'Squad Member')
               : undefined,
             gameChoice: selectedDay1Event?.slug === 'gaming-tournament' ? (eventSpecificData.gameChoice || 'BGMI (Battlegrounds Mobile)') : undefined,
             gameIgn: selectedDay1Event?.slug === 'gaming-tournament'
